@@ -1,4 +1,4 @@
-import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Audio, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 export type Cor = 'amarela' | 'branca' | 'vermelha' | 'verde';
 // em = segundo (dentro da cena) em que a etiqueta aparece.
@@ -51,6 +51,7 @@ export const Etiquetas = ({tags}: {tags: Tag[]}) => {
                 lineHeight: 1.1,
               }}
             >
+              <Audio src={staticFile('audio/pop.mp3')} volume={0.4} />
               {t.texto}
             </div>
           );

@@ -1,27 +1,48 @@
-import {Series} from 'remotion';
+import {Audio, interpolate, Sequence, Series, staticFile} from 'remotion';
 import {Cena1, Cena2, Cena3, Cena4, Cena5, Cena6, Cena7, Cena8, Cena9} from './Cenas';
+import {TEMPOS, TOTAL_UBA} from './tempos';
 
-// Duração de cada cena em quadros (30 fps): 5, 8, 10, 8, 8, 8, 6, 12 e 5 segundos = 70 s.
-const CENAS = [
-  {C: Cena1, frames: 150},
-  {C: Cena2, frames: 240},
-  {C: Cena3, frames: 300},
-  {C: Cena4, frames: 240},
-  {C: Cena5, frames: 240},
-  {C: Cena6, frames: 240},
-  {C: Cena7, frames: 180},
-  {C: Cena8, frames: 360},
-  {C: Cena9, frames: 150},
-];
+export {TOTAL_UBA};
 
-export const TOTAL_UBA = CENAS.reduce((s, c) => s + c.frames, 0);
+const CENAS = [Cena1, Cena2, Cena3, Cena4, Cena5, Cena6, Cena7, Cena8, Cena9];
+
+const inicio = (i: number) => TEMPOS.slice(0, i).reduce((s, t) => s + t.frames, 0);
+
+// Som de fundo que cobre várias cenas seguidas, com entrada e saída suaves.
+const Ambiente = ({arquivo, de, ate, vol}: {arquivo: string; de: number; ate: number; vol: number}) => {
+  const dur = ate - de;
+  return (
+    <Sequence from={de} durationInFrames={dur} layout="none">
+      <Audio
+        src={staticFile(arquivo)}
+        loop
+        volume={(f) => vol * Math.min(1, f / 20, (dur - f) / 20)}
+      />
+    </Sequence>
+  );
+};
 
 export const Uba = () => (
-  <Series>
-    {CENAS.map(({C, frames}, i) => (
-      <Series.Sequence key={i} durationInFrames={frames}>
-        <C />
-      </Series.Sequence>
-    ))}
-  </Series>
+  <>
+    <Series>
+      {CENAS.map((C, i) => (
+        <Series.Sequence key={i} durationInFrames={TEMPOS[i].frames}>
+          <C />
+          {i > 0 ? <Audio src={staticFile('audio/whoosh.mp3')} volume={0.22} /> : null}
+        </Series.Sequence>
+      ))}
+    </Series>
+    {/* trilha sob tudo, some no fim */}
+    <Audio
+      src={staticFile('audio/trilha.mp3')}
+      volume={(f) => interpolate(f, [0, 30, TOTAL_UBA - 75, TOTAL_UBA], [0, 0.13, 0.13, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
+    />
+    {/* chuva: cenas 1 a 3 e começo da 8 */}
+    <Ambiente arquivo="audio/chuva.mp3" de={0} ate={inicio(3)} vol={0.32} />
+    <Ambiente arquivo="audio/chuva.mp3" de={inicio(7)} ate={inicio(7) + Math.round((TEMPOS[7].lead + TEMPOS[7].narr * 0.4) * 30)} vol={0.32} />
+    {/* correnteza: cenas 2 a 5 */}
+    <Ambiente arquivo="audio/agua.mp3" de={inicio(1)} ate={inicio(5)} vol={0.28} />
+    {/* gente falando ao fundo: cenas 6 e 7 */}
+    <Ambiente arquivo="audio/burburinho.mp3" de={inicio(5) + Math.round((TEMPOS[5].lead + TEMPOS[5].narr * 0.38) * 30)} ate={inicio(7)} vol={0.3} />
+  </>
 );

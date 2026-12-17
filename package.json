@@ -5,6 +5,7 @@
   "scripts": {
     "still:teste": "remotion still src/index.ts Teste3D saidas/teste-3d.png --frame=45 --gl=swangle",
     "render:teste": "remotion render src/index.ts Teste3D saidas/teste-3d.mp4 --gl=swangle --concurrency=2",
+    "stills:uba": "for f in 60 150 400 600 900 1100 1293 1393 1600 1950 2250; do remotion still src/index.ts Uba saidas/q$f.png --frame=$f --gl=swangle || exit 1; done",
     "still:uba": "remotion still src/index.ts Uba saidas/uba-quadro.png --frame=100 --gl=swangle",
     "render:uba": "remotion render src/index.ts Uba saidas/video-01-v1.mp4 --gl=swangle --concurrency=2"
   },
