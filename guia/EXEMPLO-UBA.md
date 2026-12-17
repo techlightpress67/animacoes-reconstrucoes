@@ -32,15 +32,18 @@ Primeiro vídeo planejado. Serve de modelo de roteiro. **Pendente de aprovação
 |---|---|---|---|---|
 | 1 | 0–5 s | 2.5D: céu escuro e chuva. Pluviômetro 3D enche. | "Em três horas, Ubá recebeu 174 milímetros de chuva." | `24 FEV 2026`; `174 mm · 3 h` |
 | 2 | 5–13 s | 3D: o rio sobe até a marca. Cidade em 2.5D. | "O Rio Ubá chegou a 7,82 metros. A cheia atingiu o pico em cerca de 50 minutos." | `RIO UBÁ · 7,82 m` |
-| 3 | 13–24 s | Vale com morros em 2.5D. A água desce e se junta. | "Segundo especialistas, o crescimento da cidade e a ocupação do solo aumentaram o risco. E o rio não deu conta do volume." | vermelha `PROBLEMA`; `SEGUNDO ESPECIALISTAS` |
-| 4 | 24–33 s | Mapa 2.5D, área alagada se espalhando. | "A água cobriu 47 km², 11,6% do município. Sete pessoas morreram." | `47,4 km² · 11,6%`; `7 MORTES` |
-| 5 | 33–41 s | Quatro pontes 3D colapsam. | "Quatro pontes caíram. Escolas e postos de saúde mudaram de endereço." | `4 PONTES` |
-| 6 | 41–50 s | Mapa, meses depois. Ruas fechadas. | "Cerca de 80% do comércio foi atingido, segundo a Aciubá. Seis meses depois, a cidade ainda estava em situação de emergência." | `~80% DO COMÉRCIO`; `AGO 2026: EMERGÊNCIA` |
-| 7 | 50–56 s | Cartão de ajuda. | "Veio ajuda: R$ 4,9 milhões da União e R$ 10 mil para cerca de 300 empresas." | verde `AJUDA` |
-| 8 | 56–65 s | Estações do SIMA acendendo no mapa. | "Em outubro, um novo temporal: 96 milímetros em menos de duas horas. Ubá agora tem 9 estações que acompanham chuva e rio. Mas o prefeito admite que nenhum sistema garante que não haverá nova enchente." | verde `SIMA · 9 ESTAÇÕES`; `96 mm` |
+| 3 | 13–23 s | Vale com morros em 2.5D. A água desce e se junta. | "Segundo especialistas, o crescimento da cidade e a ocupação do solo aumentaram o risco. E o rio não deu conta do volume." | vermelha `PROBLEMA`; `SEGUNDO ESPECIALISTAS` |
+| 4 | 23–31 s | Mapa 2.5D, área alagada se espalhando. | "A água cobriu 47 km², 11,6% do município. Sete pessoas morreram." | `47,4 km² · 11,6%`; `7 MORTES` |
+| 5 | 31–39 s | Quatro pontes 3D colapsam. | "Quatro pontes caíram. Escolas e postos de saúde mudaram de endereço." | `4 PONTES` |
+| 6 | 39–47 s | Mapa, meses depois. Ruas fechadas. | "Cerca de 80% do comércio foi atingido, segundo a Aciubá. Seis meses depois, a cidade ainda estava em situação de emergência." | `~80% DO COMÉRCIO`; `AGO 2026: EMERGÊNCIA` |
+| 7 | 47–53 s | Cartão de ajuda. | "Veio ajuda: R$ 4,9 milhões da União e R$ 10 mil para cerca de 300 empresas." | verde `AJUDA` |
+| 8 | 53–65 s | Estações do SIMA acendendo no mapa. | "Em outubro, novo temporal: 96 milímetros em menos de duas horas. Hoje Ubá tem 9 estações que monitoram chuva e rio. Mas, para o prefeito, nenhum sistema garante nova enchente." | verde `SIMA · 9 ESTAÇÕES`; `96 mm` |
 | 9 | 65–70 s | Mapa de risco. | "Especialistas pedem um plano de drenagem. Sua cidade tem um?" | `PLANO DE DRENAGEM`; fontes na tela |
 
 **Fontes na tela:** Defesa Civil de Ubá, Prefeitura de Ubá, Câmara Municipal, Itatiaia, Tribuna de Minas, Acessa.
+
+## Ajuste de tempo
+A cena 8 tinha ~38 palavras em 9 s (rápido demais para locução). Passou para 12 s e o texto foi enxugado; as cenas 3, 4 e 6 perderam 1 s cada para o total continuar em 70 s.
 
 ## Lição do exemplo
 Dois números vieram errados de um resumo de busca (94% e R$ 2 mi) e só foram corrigidos ao ler a página original. **Sempre conferir na fonte antes de colocar na tela.**
