@@ -1,0 +1,13 @@
+node_modules/
+out/
+saidas/
+referencias/
+*.mp4
+*.mov
+.env
+.env.*
+*.pem
+*.key
+service-account*.json
+credentials*.json
+.claude/
