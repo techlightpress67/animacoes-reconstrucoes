@@ -2,7 +2,7 @@ import {ReactNode} from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
 import {CenaBase} from '../components/CenaBase';
 import {Cao, Cartao, ChaoFrente, MapaAbertura, Pessoa, Pluvio2D, Rosca} from '../components/Extras2D';
-import {Agua, Caminhao, Cidade, Entulho, Estacao, Morros, Pino, Ponte} from '../components/Kit3D';
+import {Agua, Caminhao, Casa, Cidade, Entulho, Estacao, Morros, Pino, Ponte} from '../components/Kit3D';
 import {Rig} from '../components/Rig';
 import {distribuir, FPS, horizonteY, mix, orbita, prog, Trecho, virgula} from '../components/util';
 import {TEMPOS} from './tempos';
@@ -17,6 +17,28 @@ const Camera = ({alvo, d, el, az}: {alvo: [number, number, number]; d: number; e
   const c = orbita(alvo, d, el, az);
   return <Rig pos={c.pos} olhar={c.olhar} />;
 };
+
+// Plano de câmera por pontos-chave: entre dois pontos a câmera desliza suave; dois pontos
+// colados (quadros seguidos) fazem um corte.
+type V3 = [number, number, number];
+type KF = {f: number; alvo: V3; d: number; el: number; az: number};
+type Plano = Omit<KF, 'f'>;
+const plano = (f: number, k: KF[]): Plano => {
+  if (f <= k[0].f) return k[0];
+  for (let i = 1; i < k.length; i++) {
+    if (f <= k[i].f) {
+      const a = k[i - 1];
+      const b = k[i];
+      const t = prog(f, a.f, b.f);
+      return {alvo: [mix(a.alvo[0], b.alvo[0], t), mix(a.alvo[1], b.alvo[1], t), mix(a.alvo[2], b.alvo[2], t)], d: mix(a.d, b.d, t), el: mix(a.el, b.el, t), az: mix(a.az, b.az, t)};
+    }
+  }
+  return k[k.length - 1];
+};
+const Cam = ({c}: {c: Plano}) => <Camera alvo={c.alvo} d={c.d} el={c.el} az={c.az} />;
+// A casa fica no campo, longe da cidade (a névoa esconde uma da outra).
+const CASA: V3 = [420, 0, 0];
+const CASA_ALVO: V3 = [420, 1.4, 0];
 
 // horizonte (px) para o ângulo da câmera; +26 px porque o chão 3D termina um pouco abaixo dele.
 const hor = (el: number) => horizonteY(el) + 26;
@@ -87,8 +109,13 @@ export const Cena2 = () => {
   const T = TEMPOS[1];
   const m = mix(1.6, 7.82, prog(f, T.lead * FPS, (T.lead + T.narr * 0.85) * FPS));
   const y = FUNDO + m;
-  const az = 6 * Math.sin(f * 0.015);
-  const el = 17;
+  const c = plano(f, [
+    {f: 0, alvo: [0, 3, -10], d: 118, el: 17, az: 0},
+    {f: 120, alvo: [0, 3, -10], d: 85, el: 12, az: -55},
+    {f: 214, alvo: [0, 2, -20], d: 70, el: 9, az: -95},
+  ]);
+  const el = c.el;
+  const az = c.az;
   const trechos: Trecho[] = [
     {texto: 'O RIO UBÁ CHEGOU', fala: 'O Rio Ubá chegou', dest: 'CHEGOU'},
     {texto: 'A 7,82 METROS,', fala: 'a sete vírgula oitenta e dois metros,', dest: '7,82'},
@@ -113,7 +140,7 @@ export const Cena2 = () => {
       legenda={distribuir(trechos, T.lead, T.narr)}
       sobreposicao={<Frente cor="#3B4552" />}
     >
-      <Camera alvo={[0, 3, -10]} d={118} el={el} az={az} />
+      <Cam c={c} />
       <Cidade semente={1} excluirX={RIO} luz={0.4} brilho={0.7} />
       <Morros />
       <Rio y={y} largura={y > 0 ? RIO * 2 + 0.2 + y * 55 : RIO * 2 + 0.2} />
@@ -137,8 +164,13 @@ export const Cena3 = () => {
   const f = useCurrentFrame();
   const T = TEMPOS[2];
   const cresce = mix(0.3, 1, prog(f, T.lead * FPS, (T.lead + T.narr * 0.75) * FPS));
-  const az = 20 - f * 0.12;
-  const el = 22;
+  const c = plano(f, [
+    {f: 0, alvo: [0, 3, -8], d: 135, el: 22, az: 20},
+    {f: 128, alvo: [0, 3, -8], d: 120, el: 30, az: 200},
+    {f: 257, alvo: [0, 3, -8], d: 135, el: 24, az: 380},
+  ]);
+  const el = c.el;
+  const az = c.az;
   const trechos: Trecho[] = [
     {texto: 'SEGUNDO ESPECIALISTAS,', fala: 'Segundo especialistas,', dest: 'ESPECIALISTAS'},
     {texto: 'O CRESCIMENTO DA CIDADE', fala: 'o crescimento da cidade', dest: 'CRESCIMENTO'},
@@ -161,7 +193,7 @@ export const Cena3 = () => {
       legenda={distribuir(trechos, T.lead, T.narr)}
       sobreposicao={<Frente cor="#4B5563" />}
     >
-      <Camera alvo={[0, 3, -8]} d={135} el={el} az={az} />
+      <Cam c={c} />
       <Cidade semente={1} excluirX={RIO} raio={cresce} luz={0.3} brilho={0.4} />
       <Morros />
       <Rio y={FUNDO + 3} largura={RIO * 2 + 0.2} />
@@ -174,8 +206,16 @@ export const Cena4 = () => {
   const f = useCurrentFrame();
   const T = TEMPOS[3];
   const sobe = prog(f, T.lead * FPS, (T.lead + T.narr * 0.5) * FPS);
-  const el = 30;
-  const az = f * 0.08;
+  const CORTE = 170;
+  const dentro = f >= CORTE;
+  const c = plano(f, [
+    {f: 0, alvo: [0, 2, -5], d: 140, el: 30, az: 0},
+    {f: CORTE - 1, alvo: [0, 2, -5], d: 110, el: 24, az: 140},
+    {f: CORTE, alvo: CASA_ALVO, d: 10, el: 9, az: 0},
+    {f: 288, alvo: CASA_ALVO, d: 7.5, el: 7, az: 10},
+  ]);
+  const el = c.el;
+  const az = c.az;
   const trechos: Trecho[] = [
     {texto: 'A ÁGUA COBRIU 47 KM²,', fala: 'A água cobriu quarenta e sete quilômetros quadrados,', dest: '47'},
     {texto: '11,6% DO MUNICÍPIO.', fala: 'onze vírgula seis por cento do município.', dest: '11,6%'},
@@ -202,10 +242,11 @@ export const Cena4 = () => {
         </>
       }
     >
-      <Camera alvo={[0, 2, -5]} d={140} el={el} az={az} />
+      <Cam c={c} />
       <Cidade semente={1} excluirX={RIO} lama={0} luz={0.2} brilho={0.2} />
       <Morros />
       <Agua nivel={mix(FUNDO + 2, 2.7, sobe)} largura={260} cor="#A9743F" opac={0.9} />
+      {dentro ? <Casa p={CASA} agua={mix(0.2, 1.2, prog(f, CORTE, 260))} /> : null}
     </CenaBase>
   );
 };
@@ -217,8 +258,12 @@ export const Cena5 = () => {
   const zs = [49, 21, -7, -35];
   const ini = zs.map((_, k) => (T.lead + 0.2 + k * 0.55) * FPS);
   const ts = ini.map((a) => prog(f, a, a + 26));
-  const el = 19;
-  const az = 8 + f * 0.05;
+  const c = plano(f, [
+    {f: 0, alvo: [0, 2, 0], d: 105, el: 19, az: 8},
+    {f: 184, alvo: [0, 2, 10], d: 62, el: 10, az: 30},
+  ]);
+  const el = c.el;
+  const az = c.az;
   const ct = prog(f, (T.lead + T.narr * 0.5) * FPS, (T.lead + T.narr * 0.5) * FPS + 10);
   const trechos: Trecho[] = [
     {texto: 'QUATRO PONTES CAÍRAM.', fala: 'Quatro pontes caíram.', dest: 'PONTES'},
@@ -246,7 +291,7 @@ export const Cena5 = () => {
         </>
       }
     >
-      <Camera alvo={[0, 2, 0]} d={105} el={el} az={az} />
+      <Cam c={c} />
       <Cidade semente={1} excluirX={RIO} lama={0} luz={0.2} brilho={0.2} />
       <Morros />
       <Agua nivel={0.9} largura={60} cor="#A9743F" opac={0.92} />
@@ -263,8 +308,18 @@ export const Cena6 = () => {
   const T = TEMPOS[5];
   const troca = Math.round((T.lead + T.narr * 0.38) * FPS);
   const depois = f >= troca;
-  const el = 18;
-  const az = -14 + f * 0.1;
+  const CORTE2 = 205;
+  const dentro = f >= CORTE2;
+  const c = plano(f, [
+    {f: 0, alvo: [0, 3, -8], d: 112, el: 18, az: -14},
+    {f: troca - 1, alvo: [0, 3, -8], d: 100, el: 20, az: 25},
+    {f: troca, alvo: [0, 2, 10], d: 90, el: 14, az: -10},
+    {f: CORTE2 - 1, alvo: [0, 2, 10], d: 50, el: 8, az: 15},
+    {f: CORTE2, alvo: CASA_ALVO, d: 9, el: 8, az: -5},
+    {f: 299, alvo: CASA_ALVO, d: 6.5, el: 6, az: 8},
+  ]);
+  const el = c.el;
+  const az = c.az;
   const flash = interpolate(f, [troca - 2, troca, troca + 10], [0, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const trechos: Trecho[] = [
     {texto: 'CERCA DE 80% DO COMÉRCIO', fala: 'Cerca de oitenta por cento do comércio', dest: '80%'},
@@ -309,11 +364,12 @@ export const Cena6 = () => {
         </>
       }
     >
-      <Camera alvo={[0, 3, -8]} d={112} el={el} az={az} />
+      <Cam c={c} />
       <Cidade semente={1} excluirX={RIO} lama={depois ? 1 : 0} luz={0.2} brilho={depois ? 0.2 : 0.1} />
       <Morros />
       <Agua nivel={depois ? FUNDO + 2.6 : FUNDO + 3} largura={RIO * 2 + 0.2} cor={depois ? '#8A6A43' : '#4F8196'} />
       {depois ? <Entulho n={150} alvoZ={6} dispersao={80} /> : null}
+      {dentro ? <Casa p={CASA} lama={1} /> : null}
     </CenaBase>
   );
 };
@@ -322,8 +378,13 @@ export const Cena6 = () => {
 export const Cena7 = () => {
   const f = useCurrentFrame();
   const T = TEMPOS[6];
-  const el = 15;
-  const az = 5 * Math.sin(f * 0.02);
+  const c = plano(f, [
+    {f: 0, alvo: [21, 3, 8], d: 100, el: 15, az: 0},
+    {f: 130, alvo: [21, 2, 8], d: 60, el: 9, az: 30},
+    {f: 260, alvo: [21, 2, 8], d: 52, el: 12, az: 75},
+  ]);
+  const el = c.el;
+  const az = c.az;
   const trechos: Trecho[] = [
     {texto: 'VEIO AJUDA:', fala: 'Veio ajuda:', dest: 'AJUDA'},
     {texto: 'R$ 4,9 MILHÕES DA UNIÃO', fala: 'quatro vírgula nove milhões de reais da União', dest: '4,9'},
@@ -352,7 +413,7 @@ export const Cena7 = () => {
         </Frente>
       }
     >
-      <Camera alvo={[21, 3, 8]} d={100} el={el} az={az} />
+      <Cam c={c} />
       <Cidade semente={1} excluirX={RIO} lama={0.4} luz={0.2} brilho={0.1} />
       <Morros />
       <Agua nivel={FUNDO + 2.6} largura={RIO * 2 + 0.2} cor="#8A7A55" />
@@ -372,8 +433,13 @@ const ESTACOES: [number, number][] = [
 export const Cena8 = () => {
   const f = useCurrentFrame();
   const T = TEMPOS[7];
-  const el = 20;
-  const az = f * 0.05;
+  const c = plano(f, [
+    {f: 0, alvo: [0, 3, -5], d: 125, el: 20, az: 0},
+    {f: 200, alvo: [0, 3, -5], d: 80, el: 14, az: 60},
+    {f: 414, alvo: [0, 3, -5], d: 150, el: 28, az: 120},
+  ]);
+  const el = c.el;
+  const az = c.az;
   const ligaDe = (T.lead + T.narr * 0.4) * FPS;
   const chuvaAte = Math.round((T.lead + T.narr * 0.38) * FPS);
   const trechos: Trecho[] = [
@@ -407,7 +473,7 @@ export const Cena8 = () => {
       legenda={distribuir(trechos, T.lead, T.narr)}
       sobreposicao={<Frente cor="#2F3A48" />}
     >
-      <Camera alvo={[0, 3, -5]} d={125} el={el} az={az} />
+      <Cam c={c} />
       <Cidade semente={1} excluirX={RIO} lama={0.6} luz={0.5} brilho={0.9} />
       <Morros />
       <Agua nivel={FUNDO + 3} largura={RIO * 2 + 0.2} cor="#4F8196" />
@@ -469,8 +535,12 @@ export const Cena9 = () => {
   const f = useCurrentFrame();
   const T = TEMPOS[8];
   const p = prog(f, 0, T.frames);
-  const el = mix(20, 34, p);
-  const az = -10 + f * 0.1;
+  const c = plano(f, [
+    {f: 0, alvo: [0, 3, -5], d: 125, el: 20, az: -10},
+    {f: 230, alvo: [0, 3, -5], d: 200, el: 36, az: 150},
+  ]);
+  const el = c.el;
+  const az = c.az;
   const trechos: Trecho[] = [
     {texto: 'ESPECIALISTAS PEDEM', fala: 'Especialistas pedem', dest: 'ESPECIALISTAS'},
     {texto: 'UM PLANO DE DRENAGEM.', fala: 'um plano de drenagem.', dest: 'DRENAGEM'},
@@ -493,7 +563,7 @@ export const Cena9 = () => {
         </>
       }
     >
-      <Camera alvo={[0, 3, -5]} d={mix(125, 190, p)} el={el} az={az} />
+      <Cam c={c} />
       <Cidade semente={1} excluirX={RIO} luz={0.4} brilho={0.8} bueiros={0.6 + 0.4 * Math.sin(f * 0.15)} />
       <Morros />
       <Agua nivel={FUNDO + 3} largura={RIO * 2 + 0.2} cor="#4F8196" />

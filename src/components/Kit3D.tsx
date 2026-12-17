@@ -461,6 +461,89 @@ export const Caminhao = ({caixas = 12}: {caixas?: number}) => (
   </group>
 );
 
+// ---------- interior de uma casa em corte (frente aberta) ----------
+// agua = nível da água dentro (m); lama = 0 a 1 (marca de lama nas paredes, móveis sujos).
+export const Casa = ({p, agua = 0, lama = 0}: {p: V3; agua?: number; lama?: number}) => {
+  const f = useCurrentFrame();
+  const suja = (c: string) => (lama > 0 ? mixHex(c, '#7A5A3A', 0.55 * lama) : c);
+  const flut = Math.max(0, agua - 0.45) * 0.55;
+  const bal = Math.sin(f * 0.06) * (agua > 0.4 ? 0.04 : 0);
+  const box = (x: number, y: number, z: number, w: number, h: number, d: number, cor: string, extra?: object) => (
+    <mesh position={[x, y, z]} {...extra}>
+      <boxGeometry args={[w, h, d]} />
+      <meshStandardMaterial color={cor} />
+    </mesh>
+  );
+  return (
+    <group position={p}>
+      {box(0, 0.1, 0, 9.4, 0.2, 7.4, suja('#B08A5E'))}
+      {box(0, 1.7, -3.6, 9.4, 3, 0.25, '#EBD9B8')}
+      {box(-4.6, 1.7, 0, 0.25, 3, 7.4, '#E3CFA9')}
+      {box(4.6, 1.7, 0, 0.25, 3, 7.4, '#E3CFA9')}
+      {box(0, 3.25, -3.6, 9.4, 0.12, 0.35, '#FFFFFF')}
+      {box(0, 0.32, -3.45, 9, 0.24, 0.06, '#FFFFFF')}
+      {/* janela com céu */}
+      {box(-2.6, 1.9, -3.46, 2.3, 1.7, 0.08, '#FFFFFF')}
+      <mesh position={[-2.6, 1.9, -3.4]}>
+        <planeGeometry args={[2, 1.4]} />
+        <meshStandardMaterial color="#BFE3F5" emissive="#BFE3F5" emissiveIntensity={0.7} />
+      </mesh>
+      {box(-2.6, 1.9, -3.38, 0.07, 1.4, 0.04, '#FFFFFF')}
+      {/* quadro e tv */}
+      {box(0.2, 2.1, -3.46, 1.1, 0.8, 0.06, '#C9A15E')}
+      {box(2.9, 1.7, -3.42, 2, 1.1, 0.12, '#15181C')}
+      <mesh position={[2.9, 1.7, -3.35]}>
+        <planeGeometry args={[1.8, 0.9]} />
+        <meshStandardMaterial color="#6FB0E8" emissive="#6FB0E8" emissiveIntensity={lama > 0 || agua > 0 ? 0 : 0.8} />
+      </mesh>
+      {/* móveis */}
+      <group position={[0, flut * 0.3, bal]}>
+        {box(-2.6, 0.7, -2.6, 3.2, 0.7, 1.2, suja('#4D6A8F'))}
+        {box(-2.6, 1.25, -3.15, 3.2, 0.9, 0.3, suja('#415A7C'))}
+        {box(-4.2, 1.0, -2.6, 0.3, 0.7, 1.2, suja('#415A7C'))}
+        {box(-1, 1.0, -2.6, 0.3, 0.7, 1.2, suja('#415A7C'))}
+      </group>
+      <group position={[0, flut, 0]} rotation={[0, bal * 3, 0]}>
+        {box(0.2, 1.0, 0.4, 2.2, 0.12, 1.3, suja('#8B5E3C'))}
+        {[[-0.8, -0.2], [1.2, -0.2], [-0.8, 1.0], [1.2, 1.0]].map(([x, z], i) => box(x + 0.2, 0.55, z + 0.2, 0.12, 0.9, 0.12, suja('#6B4A2E'), {key: i}))}
+        {box(-1.3, 0.65, 1.6, 0.7, 0.1, 0.7, suja('#C9A15E'))}
+        {box(-1.3, 1.0, 1.9, 0.7, 0.6, 0.1, suja('#C9A15E'))}
+        {box(1.7, 0.65, 1.6, 0.7, 0.1, 0.7, suja('#C9A15E'))}
+        {box(1.7, 1.0, 1.9, 0.7, 0.6, 0.1, suja('#C9A15E'))}
+      </group>
+      <group position={[0, 0, bal * 2]}>
+        {box(3.7, 1.35, -2.6, 1.6, 2.3, 0.9, suja('#7A4E2D'))}
+        {box(3.7, 1.35, -2.13, 0.04, 2.1, 0.04, '#3B2514')}
+      </group>
+      {/* abajur */}
+      {box(-4.1, 0.95, -0.6, 0.1, 1.5, 0.1, '#444')}
+      <mesh position={[-4.1, 1.8, -0.6]}>
+        <sphereGeometry args={[0.38, 10, 10]} />
+        <meshStandardMaterial color="#FFE9A8" emissive="#FFD36B" emissiveIntensity={agua > 0 ? 0 : 0.8} />
+      </mesh>
+      {/* marca de lama nas paredes e lama no chão */}
+      {lama > 0 ? (
+        <group>
+          {box(0, 0.8, -3.44, 9.1, 1.4, 0.06, '#7A5A3A')}
+          {box(-4.48, 0.8, 0, 0.06, 1.4, 7.2, '#7A5A3A')}
+          {box(4.48, 0.8, 0, 0.06, 1.4, 7.2, '#7A5A3A')}
+          {box(0, 0.24, 0, 9, 0.08, 7, '#6A4C30')}
+          {box(1.6, 0.4, 2.4, 1.1, 0.3, 0.7, '#8B6B4A', {rotation: [0, 0.6, 0]})}
+          {box(-3.2, 0.4, 1.4, 0.8, 0.3, 0.9, '#6E6E6E', {rotation: [0, 0.2, 0]})}
+          {box(0.4, 0.35, -1.6, 1.3, 0.2, 0.6, '#B5543A', {rotation: [0, 1.1, 0]})}
+        </group>
+      ) : null}
+      {/* água dentro */}
+      {agua > 0 ? (
+        <mesh position={[0, 0.2 + agua / 2, 0]}>
+          <boxGeometry args={[9, agua, 7.2]} />
+          <meshStandardMaterial color="#A9743F" transparent opacity={0.82} roughness={0.3} />
+        </mesh>
+      ) : null}
+    </group>
+  );
+};
+
 // ---------- pino de mapa (abertura) ----------
 export const Pino = ({escala}: {escala: number}) => (
   <group scale={[escala, escala, escala]} position={[0, 0, 0]}>
