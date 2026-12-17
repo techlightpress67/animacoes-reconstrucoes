@@ -62,7 +62,7 @@ export const CenaBase = ({ceu, hor, az, nuvens, escuro, nevoa = [150, 420], luz 
         <div
           style={{
             position: 'absolute',
-            top: 1280,
+            top: 1190,
             left: 0,
             right: 0,
             textAlign: 'center',

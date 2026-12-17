@@ -29,7 +29,7 @@ const Frente = ({cor, children}: {cor: string; children?: ReactNode}) => (
 );
 
 const Rio = ({y, largura}: {y: number; largura: number}) => (
-  <Agua nivel={y} largura={largura} cor={y > 0 ? '#A9743F' : '#6C7A55'} opac={y > 0 ? 0.92 : 0.95} />
+  <Agua nivel={y} largura={largura} cor={y > 0 ? '#A9743F' : '#4F8196'} opac={y > 0 ? 0.92 : 0.95} />
 );
 
 // ---------- 1. Abertura com mapa + 174 mm ----------
@@ -75,7 +75,7 @@ export const Cena1 = () => {
       <Camera alvo={[0, 4, -5]} d={mix(260, 125, p)} el={el} az={f * 0.04} />
       <Cidade semente={1} excluirX={RIO} luz={0.55} brilho={1} />
       <Morros />
-      <Rio y={FUNDO + 1.5} largura={RIO * 2 + 0.2} />
+      <Rio y={FUNDO + 3} largura={RIO * 2 + 0.2} />
       <Pino escala={Math.max(0.001, 6 * (1 - prog(f, L * 0.35, L * 0.9)))} />
     </CenaBase>
   );
@@ -164,7 +164,7 @@ export const Cena3 = () => {
       <Camera alvo={[0, 3, -8]} d={135} el={el} az={az} />
       <Cidade semente={1} excluirX={RIO} raio={cresce} luz={0.3} brilho={0.4} />
       <Morros />
-      <Rio y={FUNDO + 2.4} largura={RIO * 2 + 0.2} />
+      <Rio y={FUNDO + 3} largura={RIO * 2 + 0.2} />
     </CenaBase>
   );
 };
@@ -312,7 +312,7 @@ export const Cena6 = () => {
       <Camera alvo={[0, 3, -8]} d={112} el={el} az={az} />
       <Cidade semente={1} excluirX={RIO} lama={depois ? 1 : 0} luz={0.2} brilho={depois ? 0.2 : 0.1} />
       <Morros />
-      <Agua nivel={depois ? FUNDO + 1.2 : FUNDO + 1.6} largura={RIO * 2 + 0.2} cor={depois ? '#8A6A43' : '#6C7A55'} />
+      <Agua nivel={depois ? FUNDO + 2.6 : FUNDO + 3} largura={RIO * 2 + 0.2} cor={depois ? '#8A6A43' : '#4F8196'} />
       {depois ? <Entulho n={150} alvoZ={6} dispersao={80} /> : null}
     </CenaBase>
   );
@@ -352,10 +352,10 @@ export const Cena7 = () => {
         </Frente>
       }
     >
-      <Camera alvo={[21, 3, 8]} d={68} el={el} az={az} />
+      <Camera alvo={[21, 3, 8]} d={100} el={el} az={az} />
       <Cidade semente={1} excluirX={RIO} lama={0.4} luz={0.2} brilho={0.1} />
       <Morros />
-      <Agua nivel={FUNDO + 1.2} largura={RIO * 2 + 0.2} cor="#8A7A55" />
+      <Agua nivel={FUNDO + 2.6} largura={RIO * 2 + 0.2} cor="#8A7A55" />
       <group position={[21, 0, 8]}>
         <Caminhao />
       </group>
@@ -410,7 +410,7 @@ export const Cena8 = () => {
       <Camera alvo={[0, 3, -5]} d={125} el={el} az={az} />
       <Cidade semente={1} excluirX={RIO} lama={0.6} luz={0.5} brilho={0.9} />
       <Morros />
-      <Agua nivel={FUNDO + 1.6} largura={RIO * 2 + 0.2} cor="#6C7A55" />
+      <Agua nivel={FUNDO + 3} largura={RIO * 2 + 0.2} cor="#4F8196" />
       {ESTACOES.map(([x, z], k) => {
         const a = ligaDe + k * 6;
         return <Estacao key={k} p={[x, 0, z]} acesa={f >= a} t={((f - a) % 40) / 40} />;
@@ -496,7 +496,7 @@ export const Cena9 = () => {
       <Camera alvo={[0, 3, -5]} d={mix(125, 190, p)} el={el} az={az} />
       <Cidade semente={1} excluirX={RIO} luz={0.4} brilho={0.8} bueiros={0.6 + 0.4 * Math.sin(f * 0.15)} />
       <Morros />
-      <Agua nivel={FUNDO + 1.4} largura={RIO * 2 + 0.2} cor="#6C7A55" />
+      <Agua nivel={FUNDO + 3} largura={RIO * 2 + 0.2} cor="#4F8196" />
     </CenaBase>
   );
 };

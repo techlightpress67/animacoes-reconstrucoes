@@ -311,7 +311,7 @@ export const Cidade = ({semente = 1, nx = 7, nz = 9, excluirX = 0, livre = [], l
 };
 
 // ---------- morros ao redor (mar de morros) ----------
-export const Morros = ({semente = 3, raioMin = 110, n = 24, altura = 1, terra = 0.15}: {semente?: number; raioMin?: number; n?: number; altura?: number; terra?: number}) => {
+export const Morros = ({semente = 3, raioMin = 150, n = 24, altura = 0.5, terra = 0.15}: {semente?: number; raioMin?: number; n?: number; altura?: number; terra?: number}) => {
   const dados = useMemo(() => {
     const out: Inst[] = [];
     for (let i = 0; i < n; i++) {
