@@ -28,6 +28,8 @@ Produzir vídeos 3D verticais (1080x1920, 30 fps, 30 a 70 s) no estilo das refer
 - Se uma decisão visual não estiver em `ESTILO.md`, perguntar ou propor duas opções curtas. Não inventar um estilo novo.
 
 ## Estilo de referência (analisado em 16/12/2026)
+**Guia completo em `guia/` (ESTILO.md, FLUXO.md, EXEMPLO-UBA.md). Em caso de diferença, vale o `guia/ESTILO.md`.**
+**Prioridade (dono, 17/12/2026): o estilo principal é o do vídeo do Bernabéu (Ref. A). Da Ref. B, aproveitar só informações e detalhes que funcionem junto com A (régua, lupa, cartões com ícone, mais detalhe nos objetos). Não copiar o mundo de cubos.**
 Dois vídeos de base. Copiar a linguagem visual; não copiar marca, logo nem conteúdo deles.
 - **Ref. A, "06_Estadio_Bernabeu.mp4"** (vídeo do dono): 1080x1920, 30 fps, ~109 s, áudio AAC estéreo. Explainer de obra/arquitetura.
 - **Ref. B, vídeo do TikTok "Estádio de 1 milhão"**: 576x1024, 30 fps, ~120 s. Comparação de escala em estilo voxel. Tem um logo de canal no canto superior direito: não reproduzir.
@@ -66,7 +68,7 @@ Dois vídeos de base. Copiar a linguagem visual; não copiar marca, logo nem con
 - Recursos de animação: peças que surgem, giram e caem; multidão que se enche; onda se movendo pelas arquibancadas.
 
 ### Como aplicar nos nossos vídeos
-- **Decisão do dono (16/12/2026): misturar o melhor dos dois moldes.** Nem tudo precisa ser cubo/voxel. Pegar de A: legenda com palavra em destaque, etiquetas coloridas (etapa, dado, problema, solução), cotas e capítulos. Pegar de B: comparação de escala, lupa, régua, ícones nos cartões, animação de peças.
+- **Decisão do dono (16/12/2026, ajustada em 17/12): base no Bernabéu, com detalhes da Ref. B.** Nem tudo precisa ser cubo/voxel. Pegar de A: legenda com palavra em destaque, etiquetas coloridas (etapa, dado, problema, solução), cotas e capítulos. Pegar de B: comparação de escala, lupa, régua, ícones nos cartões, animação de peças.
 - **Fundo em 2.5D** (camadas planas com parallax, ilustração simples, profundidade falsa) para disfarçar e reduzir custo de render. **3D de verdade só no foco principal** do vídeo (o objeto ou personagem que a cena explica). Cenário de cidade, céu e entorno não precisam ser modelos 3D.
 - Paleta: fundo claro e limpo ou céu azul suave, foco com cores vivas e contraste. Manter a mesma paleta no vídeo todo. Cores de apoio vindas das referências: amarelo de destaque, vermelho (problema), verde (solução), verde grama, terra marrom.
 - Em reconstituição de fato real, manter o aviso **"Simulação"** na tela, como pede o CLAUDE.md da pasta principal.
