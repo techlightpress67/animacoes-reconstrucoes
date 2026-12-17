@@ -76,7 +76,6 @@ export const Fundo2D = ({ceu, hor, az = 0, nuvens = 0.6, escuro = 0}: Props) => 
       <Serra id="s1" cor={serra(0.35)} bruma={ceu[1]} base={hor} alt={150} semente={1.3} desloc={desloc * 0.5} />
       <Serra id="s2" cor={serra(0.55)} bruma={ceu[1]} base={hor} alt={110} semente={4.1} desloc={desloc * 0.8} />
       <Serra id="s3" cor={serra(0.75)} bruma={ceu[1]} base={hor} alt={70} semente={7.7} desloc={desloc * 1.2} />
-      <Mata cor={serra(0.9)} base={hor + 6} semente={5} desloc={desloc * 1.6} />
     </svg>
   );
 };

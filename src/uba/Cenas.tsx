@@ -323,7 +323,7 @@ export const Cena7 = () => {
   const f = useCurrentFrame();
   const T = TEMPOS[6];
   const el = 15;
-  const az = 22 - f * 0.12;
+  const az = 5 * Math.sin(f * 0.02);
   const trechos: Trecho[] = [
     {texto: 'VEIO AJUDA:', fala: 'Veio ajuda:', dest: 'AJUDA'},
     {texto: 'R$ 4,9 MILHÕES DA UNIÃO', fala: 'quatro vírgula nove milhões de reais da União', dest: '4,9'},
