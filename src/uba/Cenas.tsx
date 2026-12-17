@@ -25,7 +25,7 @@ export const Cena1 = () => {
         {de: 3.1, ate: 5, texto: 'MILÍMETROS DE CHUVA.', dest: 'CHUVA'},
       ]}
     >
-      <Rig pos={[0, 3.5, 14]} olhar={[0, 2.8, 0]} />
+      <Rig pos={[0, 3, 19]} olhar={[0, 2.7, 0]} />
       <Pluviometro />
     </CenaBase>
   );

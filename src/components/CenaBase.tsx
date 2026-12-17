@@ -40,15 +40,15 @@ export const CenaBase = ({ceu, chuva, chuvaAte, tags, legenda, contador, sobrepo
         <div
           style={{
             position: 'absolute',
-            top: 1120,
+            top: 1280,
             left: 0,
             right: 0,
             textAlign: 'center',
             fontFamily: "'Arial Black', Impact, 'DejaVu Sans', sans-serif",
             fontWeight: 900,
-            fontSize: 130,
+            fontSize: 110,
             color: '#FFFFFF',
-            WebkitTextStroke: '12px #000000',
+            WebkitTextStroke: '10px #000000',
             paintOrder: 'stroke fill',
           }}
         >
