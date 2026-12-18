@@ -21,3 +21,8 @@ O que elas mostram e virou regra do 3D:
 
 ## Comparação de altura (cena 2)
 7,82 m ≈ quase 3 andares (3,2 m cada). Pessoa 1,7 m e ônibus 3,2 m são alturas aproximadas, só para dar escala.
+
+## Números conferidos para a v4 (18/12/2026)
+- Pontes: 4 pontes urbanas colapsaram, segundo o balanço consolidado da prefeitura de 1º/03/2026: Rosa de Toledo, Rua dos Viajantes, Major Siqueira (Av. Cristiano Roças) e Rua Antônio Batista (Geladeira). Outras 3 inoperantes, 5 com funcionamento parcial; 31 pontes rurais danificadas. Fonte: Acessa.com, 02/03/2026. (Em 24/02 a Itatiaia citava 3 destruídas; em 25/02 a prefeitura falava em 10 interditadas.)
+- Mortes: 6 confirmadas em 24 e 25/02; 7 confirmadas e 1 desaparecido em 1º/03; "oito pessoas morreram" na atualização de três meses (Itatiaia, 23/05/2026). O vídeo usa 8.
+- Mapa de abertura: malhas territoriais do IBGE (API servicodados.ibge.gov.br), Ubá = código 3169901.

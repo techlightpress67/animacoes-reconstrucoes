@@ -2,8 +2,11 @@ import {ReactNode} from 'react';
 import {Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {CenaBase} from '../components/CenaBase';
 import {Comparativo2D} from '../components/Comparativo2D';
-import {Boiando, Cao3D, Desaba, Pessoa3D, PonteDet} from '../components/Eventos3D';
-import {Cartao, ChaoFrente, MapaAbertura, Pluvio2D, Rosca} from '../components/Extras2D';
+import {Boiando, Desaba, PonteDet} from '../components/Eventos3D';
+import {Cao25D, Pessoa25D} from '../components/Gente25D';
+import {Cartao, ChaoFrente, Pluvio2D, Rosca} from '../components/Extras2D';
+import {MapaReal} from '../components/MapaReal';
+import {Loja} from '../components/Loja3D';
 import {Caminhao, Casa, Estacao, Pino} from '../components/Kit3D';
 import {Rig} from '../components/Rig';
 import {altura, Deslizamento, Enchente, FUNDO_CANAL, LARG, NORMAL, PICO, Vale, XD, ZD} from '../components/Vale';
@@ -85,7 +88,7 @@ export const Cena1 = () => {
   const f = useCurrentFrame();
   const T = TEMPOS[0];
   const L = T.lead * FPS;
-  const p = prog(f, 0, L);
+  const p = prog(f, L * 0.82, L * 1.35);
   const el = mix(84, 22, p);
   const mm = Math.round(174 * prog(f, L, (T.lead + T.narr) * FPS));
   const trechos: Trecho[] = [
@@ -109,14 +112,14 @@ export const Cena1 = () => {
       sons={[{arquivo: 'audio/trovao.mp3', de: T.lead + 0.3, vol: 0.6}]}
       contador={f >= L - 6 ? `${mm} mm` : undefined}
       tags={[
-        {texto: 'UBÁ · MINAS GERAIS', cor: 'amarela', em: 0.4},
+        {texto: 'UBÁ · MINAS GERAIS', cor: 'amarela', em: T.lead - 0.4},
         {texto: '24 FEV 2026', cor: 'amarela', em: T.lead},
         {texto: '174 mm · 3 h', cor: 'branca', em: T.lead + T.narr * 0.5},
       ]}
       legenda={distribuir(trechos, T.lead, T.narr)}
       sobreposicao={
         <>
-          <MapaAbertura fim={L} />
+          <MapaReal fim={L} />
           <Frente cor="#2C3440" />
           {f >= L - 6 ? <Pluvio2D v={mm} max={190} x={880} y={720} alt={560} /> : null}
         </>
@@ -125,9 +128,6 @@ export const Cena1 = () => {
       <Cam c={{alvo: [0, 10, -60], d: mix(560, 330, p), el, az: 55 + f * 0.03}} />
       <Vale luz={0.55} brilho={1} />
       <Enchente nivel={NORMAL} />
-      <group position={[0, 0, -60]}>
-        <Pino escala={Math.max(0.001, 9 * (1 - prog(f, L * 0.35, L * 0.9)))} />
-      </group>
     </CenaBase>
   );
 };
@@ -288,11 +288,14 @@ export const Cena4 = () => {
 const PONTES_Z = [-90, -50, -10, 30];
 const TIPOS_PONTE = [0, 1, 2, 3] as const;
 // posições da câmera em cada ponte: [início, fim], relativas ao z da ponte
-const CAM_PONTE: [V3, V3][] = [
-  [[10, 9, 26], [4, 6, 15]],
-  [[-15, 13, 22], [-17, 10, 13]],
-  [[19, 15, -24], [13, 12, -15]],
-  [[0, 24, 32], [0, 16, 21]],
+// Pontes urbanas que colapsaram, segundo a Prefeitura de Ubá (balanço de 1º/03/2026).
+// A posição de cada uma no vale é ilustrativa (simulação).
+const NOMES_PONTE = ['PONTE MAJOR SIQUEIRA', 'PONTE DA RUA DOS VIAJANTES', 'PONTE ROSA DE TOLEDO', 'PONTE DA RUA ANTÔNIO BATISTA'];
+const CAM_PONTE: [V3, V3, number][] = [
+  [[10, 9, 26], [4, 6, 15], 0],
+  [[-12, 12, 20], [-14, 9, 6], -8],
+  [[5, 7, 21], [2, 5, 14], 0],
+  [[7, 13, 18], [4, 10, 8], -12],
 ];
 export const Cena5 = () => {
   const f = useCurrentFrame();
@@ -301,15 +304,17 @@ export const Cena5 = () => {
   const shot = Math.min(3, Math.floor(f / D));
   const fl = f - shot * D;
   const z0 = PONTES_Z[shot];
-  const [a, b] = CAM_PONTE[shot];
+  const [a, b, dz] = CAM_PONTE[shot];
   const c = planoP(fl, [
     {f: 0, pos: [a[0], a[1], z0 + a[2]], alvo: [0, 0.5, z0]},
-    {f: D, pos: [b[0], b[1], z0 + b[2]], alvo: [0, 0.2, z0]},
+    {f: D, pos: [b[0], b[1], z0 + b[2]], alvo: [0, 0.2, z0 + dz]},
   ]);
+  const nomeOp = Math.min(1, fl / 6);
   const ini = PONTES_Z.map((_, i) => i * D + 12);
   const ts = ini.map((x) => prog(f, x, x + 48));
   const trechos: Trecho[] = [
-    {texto: 'QUATRO PONTES CAÍRAM,', fala: 'Quatro pontes caíram,', dest: 'PONTES'},
+    {texto: 'QUATRO PONTES', fala: 'Quatro pontes', dest: 'PONTES'},
+    {texto: 'DESABARAM NA CIDADE,', fala: 'desabaram na cidade,', dest: 'DESABARAM'},
     {texto: 'DERRUBADAS PELA', fala: 'derrubadas pela', dest: 'DERRUBADAS'},
     {texto: 'FORÇA DA ÁGUA.', fala: 'força da água.', dest: 'ÁGUA'},
   ];
@@ -326,11 +331,20 @@ export const Cena5 = () => {
       contador={`PONTE ${shot + 1} DE 4`}
       tags={[{texto: 'FORÇA DA ÁGUA', cor: 'vermelha', em: 0.3}]}
       legenda={distribuir(trechos, T.lead, T.narr)}
-      sobreposicao={<Frente cor="#4A4038" />}
+      sobreposicao={
+        <>
+          <Frente cor="#4A4038" />
+          <div style={{position: 'absolute', top: 1090, left: 0, right: 0, textAlign: 'center', opacity: nomeOp}}>
+            <span style={{background: '#FFC933', color: '#14202E', fontFamily: "'Arial Black', Impact, sans-serif", fontSize: 40, padding: '10px 24px', borderRadius: 14, border: '5px solid #14202E'}}>
+              {NOMES_PONTE[shot]}
+            </span>
+          </div>
+        </>
+      }
     >
       <Rig pos={c.pos} olhar={c.olhar} />
-      <Vale luz={0.2} brilho={0.2} camPos={c.pos} />
-      <Enchente nivel={-0.7} />
+      <Vale luz={0.2} brilho={0.2} camPos={c.pos} semPonte />
+      <Enchente nivel={0.12} />
       {PONTES_Z.map((z, i) => (
         <PonteDet key={i} z={z} t={ts[i]} tipo={TIPOS_PONTE[i]} />
       ))}
@@ -355,7 +369,7 @@ export const Cena6 = () => {
   const trechos: Trecho[] = [
     {texto: 'IMÓVEIS DESABARAM NA', fala: 'Imóveis desabaram na', dest: 'DESABARAM'},
     {texto: 'AV. CRISTIANO ROÇAS.', fala: 'Avenida Cristiano Roças.', dest: 'CRISTIANO'},
-    {texto: 'SETE PESSOAS MORRERAM.', fala: 'Sete pessoas morreram.', dest: 'MORRERAM'},
+    {texto: 'OITO PESSOAS MORRERAM.', fala: 'Oito pessoas morreram.', dest: 'MORRERAM'},
     {texto: 'ESCOLAS E POSTOS DE SAÚDE', fala: 'Escolas e postos de saúde', dest: 'SAÚDE'},
     {texto: 'MUDARAM DE ENDEREÇO.', fala: 'mudaram de endereço.', dest: 'ENDEREÇO'},
   ];
@@ -371,7 +385,7 @@ export const Cena6 = () => {
       sons={ini.map((x) => ({arquivo: 'audio/queda.mp3', de: x / FPS, vol: 0.7}))}
       tags={[
         {texto: 'AV. CRISTIANO ROÇAS', cor: 'amarela', em: 0.2},
-        {texto: '7 MORTES', cor: 'vermelha', em: T.lead + T.narr * 0.42},
+        {texto: '8 MORTES', cor: 'vermelha', em: T.lead + T.narr * 0.42},
       ]}
       legenda={distribuir(trechos, T.lead, T.narr)}
       sobreposicao={
@@ -478,18 +492,20 @@ export const Cena8 = () => {
       {dentro ? (
         <>
           <ChaoCasa />
-          <Casa p={CASA} lama={1} />
+          <Loja p={CASA} />
+          <Pessoa25D p={[CASA[0] - 2.3, 0.26, CASA[2] + 0.9]} camisa="#E1B12C" pose="pa" cam={planoP(f, K7).pos} altura={1.8} />
+          <Pessoa25D p={[CASA[0] + 1.9, 0.26, CASA[2] - 0.2]} camisa="#3D6FB6" calca="#3B3B44" pele="#B07A52" pose="caixa" fase={0.4} cam={planoP(f, K7).pos} altura={1.75} />
         </>
       ) : (
         <>
           <Vale luz={0.1} brilho={0.1} lama={1} camPos={planoP(f, K7).pos} />
           <Enchente nivel={-1.4} cor="#8A6A43" />
-          <Pessoa3D p={[-11.8, 0.1, -16]} ry={0.5} camisa="#E1B12C" pose="pa" fase={0} />
-          <Pessoa3D p={[-8.6, 0.1, -20]} ry={-0.4} camisa="#3D6FB6" calca="#3B3B44" pele="#B07A52" pose="pa" fase={2.2} />
-          <Pessoa3D p={[-13.2, 0.1, -30]} ry={0.2} camisa="#D84A3A" pose="pa" fase={4} />
-          <Pessoa3D p={[-9.5, 0.1, mix(-48, -2, f / T.frames)]} ry={0} camisa="#2E7D5B" pose="caixa" fase={1} />
-          <Pessoa3D p={[-10.8, 0.1, mix(-52, -6, f / T.frames)]} ry={0} camisa="#7A4E9C" calca="#3B3B44" pele="#B07A52" pose="anda" fase={3} />
-          <Cao3D p={[-9, 0.1, mix(-44, 0, f / T.frames)]} ry={0} />
+          <Pessoa25D p={[-11.8, 0.1, -16]} camisa="#E1B12C" pose="pa" fase={0} cam={planoP(f, K7).pos} />
+          <Pessoa25D p={[-8.6, 0.1, -20]} camisa="#3D6FB6" calca="#3B3B44" pele="#B07A52" pose="pa" fase={2.2} cam={planoP(f, K7).pos} />
+          <Pessoa25D p={[-13.2, 0.1, -30]} camisa="#D84A3A" pose="pa" fase={4} cam={planoP(f, K7).pos} />
+          <Pessoa25D p={[-9.5, 0.1, mix(-48, -2, f / T.frames)]} camisa="#2E7D5B" pose="caixa" fase={1} cam={planoP(f, K7).pos} />
+          <Pessoa25D p={[-10.8, 0.1, mix(-52, -6, f / T.frames)]} camisa="#7A4E9C" calca="#3B3B44" pele="#B07A52" pose="anda" fase={3} cam={planoP(f, K7).pos} />
+          <Cao25D p={[-9, 0.1, mix(-44, 0, f / T.frames)]} cam={planoP(f, K7).pos} />
         </>
       )}
     </CenaBase>
@@ -501,9 +517,9 @@ export const Cena9 = () => {
   const f = useCurrentFrame();
   const T = TEMPOS[8];
   const K8: KP[] = [
-    {f: 0, pos: [-9, 4.5, -10], alvo: [-11.4, 2.3, -36]},
-    {f: 110, pos: [-15, 3.6, -22], alvo: [-11.4, 2.3, -37]},
-    {f: T.frames, pos: [-5.5, 5, -24], alvo: [-11.2, 2.3, -38]},
+    {f: 0, pos: [-8, 5.5, -4], alvo: [-11.4, 2.3, -34]},
+    {f: 110, pos: [-15.5, 4.8, -12], alvo: [-11.4, 2.3, -35]},
+    {f: T.frames, pos: [-6, 6, -15], alvo: [-11.2, 2.3, -36]},
   ];
   const c = {el: elDe(planoP(f, K8).pos, planoP(f, K8).olhar), az: 0};
   const trechos: Trecho[] = [
@@ -537,11 +553,11 @@ export const Cena9 = () => {
       <group position={[-11.4, 0, -36]}>
         <Caminhao />
       </group>
-      <Pessoa3D p={[-9.2, 0.1, mix(-40, -22, prog(f, 10, T.frames - 20))]} ry={0} camisa="#2E7D5B" pose="caixa" fase={0} />
-      <Pessoa3D p={[-13.4, 0.1, mix(-42, -24, prog(f, 30, T.frames - 10))]} ry={0} camisa="#E1B12C" calca="#3B3B44" pele="#B07A52" pose="caixa" fase={1.7} />
-      <Pessoa3D p={[-14.6, 0.1, -28]} ry={0.4} camisa="#D84A3A" pose="parada" />
-      <Pessoa3D p={[-7.6, 0.1, -30]} ry={-0.5} camisa="#3D6FB6" pose="parada" pele="#B07A52" fase={2} />
-      <Cao3D p={[-10, 0.1, mix(-32, -16, prog(f, 0, T.frames))]} ry={0} fase={1} />
+      <Pessoa25D p={[-9.2, 0.1, mix(-40, -22, prog(f, 10, T.frames - 20))]} camisa="#2E7D5B" pose="caixa" fase={0} cam={planoP(f, K8).pos} />
+      <Pessoa25D p={[-13.4, 0.1, mix(-42, -24, prog(f, 30, T.frames - 10))]} camisa="#E1B12C" calca="#3B3B44" pele="#B07A52" pose="caixa" fase={1.7} cam={planoP(f, K8).pos} />
+      <Pessoa25D p={[-14.6, 0.1, -28]} camisa="#D84A3A" pose="parada" cam={planoP(f, K8).pos} />
+      <Pessoa25D p={[-7.6, 0.1, -30]} camisa="#3D6FB6" pose="parada" pele="#B07A52" fase={2} cam={planoP(f, K8).pos} />
+      <Cao25D p={[-10, 0.1, mix(-32, -16, prog(f, 0, T.frames))]} fase={1} cam={planoP(f, K8).pos} />
     </CenaBase>
   );
 };

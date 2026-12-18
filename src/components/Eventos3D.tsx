@@ -1,5 +1,24 @@
 import {useCurrentFrame} from 'remotion';
 import {fachada, V3} from './Kit3D';
+import {geoCarroCabine, geoCarroCorpo, geoRoda} from './Carro';
+
+// carro avulso (fora do vale instanciado), com o mesmo modelo dos estacionados
+const GEO_CARRO = {corpo: geoCarroCorpo(), cabine: geoCarroCabine(), roda: geoRoda()};
+export const Carro3D = ({cor, ry = 0}: {cor: string; ry?: number}) => (
+  <group rotation={[0, ry, 0]}>
+    <mesh geometry={GEO_CARRO.corpo} position={[0, 0.95, 0]}>
+      <meshStandardMaterial color={cor} roughness={0.45} />
+    </mesh>
+    <mesh geometry={GEO_CARRO.cabine} position={[0, 1.7, 0]}>
+      <meshStandardMaterial color="#2B3A48" roughness={0.2} metalness={0.3} />
+    </mesh>
+    {[[-0.86, 1.25], [0.86, 1.25], [-0.86, -1.3], [0.86, -1.3]].map(([x, z], k) => (
+      <mesh key={k} geometry={GEO_CARRO.roda} position={[x, 0.36, z]}>
+        <meshStandardMaterial color="#1A1C1F" />
+      </mesh>
+    ))}
+  </group>
+);
 import {rnd} from './util';
 
 const CORES = ['#C0392B', '#2C3E50', '#F1F1F1', '#E1B12C', '#1F3B6E', '#2E7D5B'];
@@ -19,14 +38,7 @@ export const Boiando = ({nivel, n = 10, x0 = -12, x1 = 12, z0 = -80, z1 = -10}: 
         const carro = i % 3 !== 2;
         return carro ? (
           <group key={i} position={[x, nivel - 0.45 + Math.sin(f * 0.08 + i) * 0.06, z]} rotation={[bal, ry, bal * 1.4]}>
-            <mesh position={[0, 0.95, 0]}>
-              <boxGeometry args={[1.9, 0.9, 4.1]} />
-              <meshStandardMaterial color={CORES[i % CORES.length]} />
-            </mesh>
-            <mesh position={[0, 1.7, -0.2]}>
-              <boxGeometry args={[1.6, 0.7, 2.2]} />
-              <meshStandardMaterial color="#5A6B7A" />
-            </mesh>
+            <Carro3D cor={CORES[i % CORES.length]} />
           </group>
         ) : (
           <mesh key={i} position={[x, nivel + 0.1, z]} rotation={[bal, ry, bal]}>
@@ -144,14 +156,9 @@ export const PonteDet = ({z, t, tipo}: {z: number; t: number; tipo: 0 | 1 | 2 | 
   const tremor = t > 0 && t < 0.35 ? Math.sin(f * 2.1) * 0.05 : 0;
   const carros = (
     <>
-      <mesh position={[-2, 0.95, 1.4]}>
-        <boxGeometry args={[4.1, 0.9, 1.9]} />
-        <meshStandardMaterial color={tipo % 2 ? '#C0392B' : '#1F3B6E'} />
-      </mesh>
-      <mesh position={[-2.2, 1.65, 1.4]}>
-        <boxGeometry args={[2.2, 0.7, 1.6]} />
-        <meshStandardMaterial color="#5A6B7A" />
-      </mesh>
+      <group position={[-2, 0.25, 1.4]}>
+        <Carro3D cor={tipo % 2 ? '#C0392B' : '#1F3B6E'} ry={Math.PI / 2} />
+      </group>
     </>
   );
   let corpo;

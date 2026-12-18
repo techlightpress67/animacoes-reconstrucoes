@@ -34,6 +34,7 @@ export const Uba = () => (
     {/* trilha sob tudo, some no fim */}
     <Audio
       src={staticFile('audio/trilha.mp3')}
+      loop
       volume={(f) => interpolate(f, [0, 30, TOTAL_UBA - 75, TOTAL_UBA], [0, 0.13, 0.13, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
     />
     {/* chuva leve: cenas 1 a 3, 7 (morro) e começo da 10 */}

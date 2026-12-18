@@ -148,6 +148,7 @@ def main():
                 w.writeframes(pcm)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-ac", "1", "-ar", "44100", "-af", f"atempo={env.get('VOZ_VELOCIDADE') or '1.08'}", "-b:a", "96k", mp3], check=True)
             os.remove(wav)
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "limpar_fim.py"), mp3], check=True)
             cache[str(n)] = {"h": h, "modelo": usou[0]}
             json.dump(cache, open(CACHE, "w"))
             print(f"cena {n}: gerada com a chave {usou[1] + 1} no modelo {usou[0]}")

@@ -1,4 +1,5 @@
 import {useMemo} from 'react';
+import {farolDe, geoCarroCabine, geoCarroCorpo, geoRoda, rodasDe} from './Carro';
 import {CanvasTexture, ConeGeometry, DoubleSide, Float32BufferAttribute, PlaneGeometry, RepeatWrapping, SRGBColorSpace} from 'three';
 import {Agua, fachada, Inst, Inst3D, V3} from './Kit3D';
 import {mix, mixHex, prog, rnd} from './util';
@@ -86,6 +87,8 @@ type Gerado = {
   fios: Inst[];
   corpos: Inst[];
   topos: Inst[];
+  rodas: Inst[];
+  farois: Inst[];
   bueiros: Inst[];
   casasM: Inst[][];
   fundM: Inst[];
@@ -101,10 +104,10 @@ const FLOORS = [1, 2, 3, 4, 5, 7];
 const COL: [number, number][] = [[17, 38], [48, 69], [79, 100]];
 const ZC = Array.from({length: 11}, (_, k) => -250 + 40 * k);
 
-const gerar = (lama: number, vazio?: [number, number][]): Gerado => {
+const gerar = (lama: number, vazio?: [number, number][], semPonte = false): Gerado => {
   const g: Gerado = {
     tipos: FLOORS.map(() => []), telhas: [], lajes: [], tanques: [], toldos: [], asfalto: [], faixas: [], troncos: [], copas: [], palmas: [],
-    postes: [], fios: [], corpos: [], topos: [], bueiros: [], casasM: [[], [], []], fundM: [], lajesM: [], tanquesM: [], telhasM: [], arvM: [], lamas: [], sucata: [],
+    postes: [], fios: [], corpos: [], topos: [], rodas: [], farois: [], bueiros: [], casasM: [[], [], []], fundM: [], lajesM: [], tanquesM: [], telhasM: [], arvM: [], lamas: [], sucata: [],
   };
   const FX = 14;
   const FZ = 9;
@@ -114,7 +117,14 @@ const gerar = (lama: number, vazio?: [number, number][]): Gerado => {
     g.asfalto.push({p: [s * 43, 0.04, -40], s: [9, 0.08, 900]});
     g.asfalto.push({p: [s * 74, 0.04, -40], s: [9, 0.08, 900]});
   }
-  ZC.forEach((zc) => g.asfalto.push({p: [0, 0.045, zc], s: [210, 0.08, 9]}));
+  // ruas transversais; com semPonte, a travessia sobre o canal some (a ponte é desenhada à parte)
+  ZC.forEach((zc) => {
+    if (!semPonte) {
+      g.asfalto.push({p: [0, 0.045, zc], s: [210, 0.08, 9]});
+      return;
+    }
+    for (const s of [-1, 1]) g.asfalto.push({p: [s * (CANAL + 0.9 + 52.05), 0.045, zc], s: [104.1, 0.08, 9]});
+  });
   // faixas centrais
   for (const s of [-1, 1]) for (let z = -300; z < 260; z += 8) g.faixas.push({p: [s * 11.4, 0.1, z]});
   // lotes do centro
@@ -186,8 +196,12 @@ const gerar = (lama: number, vazio?: [number, number][]): Gerado => {
         const cor = CARROS[Math.floor(rnd(a + 3) * CARROS.length)];
         const dy = lama > 0 ? -0.25 : 0;
         const ry = lama > 0 ? (rnd(a + 9) - 0.5) * 1.4 : 0;
-        g.corpos.push({p: [x + (lama > 0 ? (rnd(a + 4) - 0.5) * 5 : 0), 0.95 + dy, zz], r: ry, cor});
-        g.topos.push({p: [x + (lama > 0 ? (rnd(a + 4) - 0.5) * 5 : 0), 1.7 + dy, zz], r: ry});
+        const cx = x + (lama > 0 ? (rnd(a + 4) - 0.5) * 5 : 0);
+        const rr = ry + (rnd(a + 5) < 0.5 ? Math.PI : 0); // metade estacionada de ré
+        g.corpos.push({p: [cx, 0.95 + dy, zz], r: rr, cor});
+        g.topos.push({p: [cx, 1.7 + dy, zz], r: rr});
+        rodasDe(cx, zz, rr, dy).forEach((q) => g.rodas.push({p: q, r: rr}));
+        farolDe(cx, zz, rr, dy).forEach((q) => g.farois.push({p: q}));
       }
     }
   }
@@ -296,6 +310,7 @@ type ValeProps = {
   lama?: number; // 0 ou 1
   bueiros?: number;
   camPos?: V3; // posição da câmera: árvores muito perto dela encolhem (não tampam a imagem)
+  semPonte?: boolean; // tira o asfalto das ruas transversais sobre o canal
   vazio?: [number, number][]; // lotes sem prédio (para animar um desabamento ali)
 };
 
@@ -314,10 +329,11 @@ const afasta = (dados: Inst[], cam?: V3) => {
   return out;
 };
 
-export const Vale = ({luz = 0.3, brilho = 0.4, lama = 0, bueiros = 0, vazio, camPos}: ValeProps) => {
+export const Vale = ({luz = 0.3, brilho = 0.4, lama = 0, bueiros = 0, vazio, camPos, semPonte = false}: ValeProps) => {
   const vk = vazio ? JSON.stringify(vazio) : '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const base = useMemo(() => gerar(lama, vazio), [lama, vk]);
+  const geoCarro = useMemo(() => ({corpo: geoCarroCorpo(), cabine: geoCarroCabine(), roda: geoRoda()}), []);
+  const base = useMemo(() => gerar(lama, vazio, semPonte), [lama, vk, semPonte]);
   const d = {...base, palmas: afasta(base.palmas, camPos), troncos: afasta(base.troncos, camPos), copas: afasta(base.copas, camPos)};
   const telhaGeo = useMemo(() => {
     const g = new ConeGeometry(1, 1, 4);
@@ -420,12 +436,20 @@ export const Vale = ({luz = 0.3, brilho = 0.4, lama = 0, bueiros = 0, vazio, cam
       </Inst3D>
       {/* carros */}
       <Inst3D dados={d.corpos}>
-        <boxGeometry args={[1.9, 0.9, 4.1]} />
-        <meshStandardMaterial color="#FFFFFF" />
+        <primitive object={geoCarro.corpo} attach="geometry" />
+        <meshStandardMaterial color="#FFFFFF" roughness={0.45} />
       </Inst3D>
       <Inst3D dados={d.topos}>
-        <boxGeometry args={[1.6, 0.7, 2.2]} />
-        <meshStandardMaterial color="#27313B" />
+        <primitive object={geoCarro.cabine} attach="geometry" />
+        <meshStandardMaterial color="#2B3A48" roughness={0.2} metalness={0.3} />
+      </Inst3D>
+      <Inst3D dados={d.rodas}>
+        <primitive object={geoCarro.roda} attach="geometry" />
+        <meshStandardMaterial color="#1A1C1F" />
+      </Inst3D>
+      <Inst3D dados={d.farois}>
+        <boxGeometry args={[0.34, 0.14, 0.06]} />
+        <meshStandardMaterial color="#FFF4D0" emissive="#FFF4D0" emissiveIntensity={0.4} />
       </Inst3D>
       {bueiros > 0 ? (
         <Inst3D dados={d.bueiros}>
@@ -472,6 +496,64 @@ export const Vale = ({luz = 0.3, brilho = 0.4, lama = 0, bueiros = 0, vazio, cam
   );
 };
 
+// Bandeira do Brasil desenhada em canvas (proporção 20:14), com a faixa branca e estrelas.
+let _bandeira: CanvasTexture | null = null;
+const texBandeira = () => {
+  if (_bandeira) return _bandeira;
+  const W = 400;
+  const H = 280;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d')!;
+  g.fillStyle = '#009C3B';
+  g.fillRect(0, 0, W, H);
+  const m = 34; // margem do losango (1,7/20 da largura)
+  g.fillStyle = '#FFDF00';
+  g.beginPath();
+  g.moveTo(m, H / 2);
+  g.lineTo(W / 2, m);
+  g.lineTo(W - m, H / 2);
+  g.lineTo(W / 2, H - m);
+  g.closePath();
+  g.fill();
+  const r = 70;
+  g.fillStyle = '#002776';
+  g.beginPath();
+  g.arc(W / 2, H / 2, r, 0, Math.PI * 2);
+  g.fill();
+  // faixa branca (lei 5.700): arcos de raio 8 e 8,5 módulos, centro 2 módulos à esquerda
+  // do pé do diâmetro vertical do círculo na base da bandeira; módulo = raio do círculo / 3,5
+  g.save();
+  g.beginPath();
+  g.arc(W / 2, H / 2, r, 0, Math.PI * 2);
+  g.clip();
+  g.strokeStyle = '#FFFFFF';
+  const mod = r / 3.5;
+  const ax = W / 2 - 2 * mod;
+  const ay = H / 2 + 7 * mod;
+  g.lineWidth = 0.5 * mod;
+  g.beginPath();
+  g.arc(ax, ay, 8.25 * mod, 0, Math.PI * 2);
+  g.stroke();
+  g.fillStyle = '#FFFFFF';
+  for (let i = 0; i < 22; i++) {
+    const a = rnd(i * 5 + 700) * Math.PI * 2;
+    const d = rnd(i * 5 + 701) * r * 0.9;
+    const x = W / 2 + Math.cos(a) * d;
+    const y = H / 2 + Math.sin(a) * d;
+    if (Math.hypot(x - ax, y - ay) < 7.8 * mod) {
+      g.beginPath();
+      g.arc(x, y, 1.6 + rnd(i * 5 + 702) * 1.6, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  g.restore();
+  _bandeira = new CanvasTexture(cv);
+  _bandeira.colorSpace = SRGBColorSpace;
+  return _bandeira;
+};
+
 // ---------- igreja de duas torres, praça e bandeira ----------
 const Marcos = ({lama}: {lama: number}) => {
   const z = ZC[4] + 20;
@@ -492,20 +574,14 @@ const Marcos = ({lama}: {lama: number}) => {
         <cylinderGeometry args={[0.1, 0.1, 11, 6]} />
         <meshStandardMaterial color="#DDDDDD" />
       </mesh>
-      {/* bandeira do Brasil */}
+      {/* bandeira do Brasil: textura desenhada, lida certa dos dois lados */}
       <group position={[-27.5 + 1.9, 9.6, z + 8]}>
-        <mesh>
-          <boxGeometry args={[3.6, 2.5, 0.06]} />
-          <meshStandardMaterial color="#1F9D55" />
-        </mesh>
-        <mesh rotation={[0, 0, Math.PI / 4]} position={[0, 0, 0.04]}>
-          <boxGeometry args={[1.8, 1.8, 0.04]} />
-          <meshStandardMaterial color="#F6D130" />
-        </mesh>
-        <mesh position={[0, 0, 0.08]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.6, 0.6, 0.04, 16]} />
-          <meshStandardMaterial color="#1F3E8F" />
-        </mesh>
+        {[0, Math.PI].map((ry) => (
+          <mesh key={ry} rotation={[0, ry, 0]} position={[ry ? 0 : 0, 0, ry ? -0.02 : 0.02]}>
+            <planeGeometry args={[3.6, 2.52]} />
+            <meshStandardMaterial map={texBandeira()} />
+          </mesh>
+        ))}
       </group>
       {[[-1, 0], [1, 0]].map(([a], i) => (
         <group key={i}>
