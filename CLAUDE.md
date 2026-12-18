@@ -6,6 +6,8 @@ Este arquivo é lido no início de toda sessão nesta pasta. Siga estas regras s
 Produzir vídeos 3D verticais (1080x1920, 30 fps, 30 a 70 s) no estilo das referências que o dono do projeto enviou na pasta `referencias/`. Meta: cerca de 25 vídeos por mês, com 2 a 3 versões de cada um até aprovar.
 
 ## Regras inegociáveis
+> Exceção (dono, 17/12/2026 à noite): no vídeo 01 v2 ele mandou o Claude renderizar neste PC. Fazer com prioridade baixa e `--concurrency=3`, rodando em segundo plano. Para os próximos vídeos, a regra abaixo volta a valer, salvo nova ordem dele.
+
 1. **Nunca renderizar no PC do dono.** O computador dele trava. Todo render (prévia, still ou final) roda na **máquina de render** (especificações e acesso em `infra.md`). O Claude só cria o roteiro e o código e deixa o projeto pronto com o comando de render; **o dono roda o comando na máquina de render**. Não rode `npx remotion render`, `npx remotion studio` com cena 3D pesada nem ffmpeg pesado no PC do dono. (Decisão do dono em 17/12/2026: substitui o Google Cloud Run. O Cloud Run fica como plano B se a máquina de render for lenta demais.)
 2. **Nunca pedir ou guardar credenciais no chat.** Chaves, JSON de service account e `.env` ficam só na máquina do dono. Nunca colocar segredo em arquivo versionado nem repetir valor em resposta. Garantir `.env` e `*.json` de credencial no `.gitignore`.
 3. **Controle de tempo e custo.** A máquina de render tem preço fixo, então o controle principal é o tempo. Antes de um render final, informar a estimativa de duração. Depois de cada render, o dono informa (ou o Claude registra) em `custos.md`: data, vídeo, versão, tipo (still, prévia, final) e tempo real. Se o dono informar o custo mensal da máquina, registrar também.

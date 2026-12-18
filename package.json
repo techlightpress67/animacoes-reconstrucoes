@@ -7,7 +7,7 @@
     "render:teste": "remotion render src/index.ts Teste3D saidas/teste-3d.mp4 --gl=swangle --concurrency=2",
     "stills:uba": "for f in 150 420 524 654 780 941 1100 1293 1443 1600 1950 2250; do remotion still src/index.ts Uba saidas/q$f.png --frame=$f --gl=swangle || exit 1; done",
     "still:uba": "remotion still src/index.ts Uba saidas/uba-quadro.png --frame=100 --gl=swangle",
-    "render:uba": "remotion render src/index.ts Uba saidas/video-01-v1.mp4 --gl=swangle --concurrency=2"
+    "render:uba": "remotion render src/index.ts Uba saidas/video-01-v2.mp4 --gl=swangle --concurrency=3"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

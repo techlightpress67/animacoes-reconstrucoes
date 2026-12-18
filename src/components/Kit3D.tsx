@@ -37,7 +37,7 @@ export const Inst3D = ({dados, children}: {dados: Inst[]; children: ReactNode}) 
 
 // ---------- fachadas com janelas (textura desenhada em canvas) ----------
 const texCache = new Map<string, CanvasTexture>();
-const fachada = (modo: 'cor' | 'luz', luz: number, seed: number, rx: number, ry: number) => {
+export const fachada = (modo: 'cor' | 'luz', luz: number, seed: number, rx: number, ry: number) => {
   const k = `${modo}|${luz}|${seed}|${rx}|${ry}`;
   const achada = texCache.get(k);
   if (achada) return achada;
