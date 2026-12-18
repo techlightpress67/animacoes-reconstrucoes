@@ -42,7 +42,7 @@ const Relevo = ({lado}: {lado: 1 | -1}) => {
     g.rotateX(-Math.PI / 2);
     const p = g.attributes.position;
     const cores: number[] = [];
-    const verde = ['#5A9450', '#6AA356', '#4A8446', '#78A85A'];
+    const verde = ['#46803D', '#518C45', '#3A7335', '#5E8F42'];
     const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
     for (let i = 0; i < p.count; i++) {
       const x = lado * (270 + p.getX(i)); // metade de x = 90..450
@@ -55,7 +55,7 @@ const Relevo = ({lado}: {lado: 1 | -1}) => {
       const incl = Math.hypot(dx, dz) / 6;
       const n = Math.sin(x * 0.09 + z * 0.07) * Math.sin(z * 0.05 - x * 0.03);
       let c = verde[Math.floor(rnd(Math.floor(x / 14) * 31 + Math.floor(z / 14)) * 4)];
-      if (incl > 0.42 && n > 0.1) c = mixHex('#B8633D', '#9C5232', rnd(i) * 0.6);
+      if (incl > 0.42 && n > 0.1) c = mixHex('#A9532F', '#8E4528', rnd(i) * 0.6);
       if (h < 0.4) c = '#A8AC96';
       cores.push(...hex(c));
     }
@@ -101,7 +101,7 @@ const FLOORS = [1, 2, 3, 4, 5, 7];
 const COL: [number, number][] = [[17, 38], [48, 69], [79, 100]];
 const ZC = Array.from({length: 11}, (_, k) => -250 + 40 * k);
 
-const gerar = (lama: number, vazio?: [number, number]): Gerado => {
+const gerar = (lama: number, vazio?: [number, number][]): Gerado => {
   const g: Gerado = {
     tipos: FLOORS.map(() => []), telhas: [], lajes: [], tanques: [], toldos: [], asfalto: [], faixas: [], troncos: [], copas: [], palmas: [],
     postes: [], fios: [], corpos: [], topos: [], bueiros: [], casasM: [[], [], []], fundM: [], lajesM: [], tanquesM: [], telhasM: [], arvM: [], lamas: [], sucata: [],
@@ -128,7 +128,7 @@ const gerar = (lama: number, vazio?: [number, number]): Gerado => {
           const a = r * 97 + b * 13 + q * 5 + (s + 1) * 211;
           const cz = zc + 10 + q * 10;
           const cx = s * (x0 + 1.5 + FX / 2);
-          if (vazio && Math.abs(cx - vazio[0]) < 3 && Math.abs(cz - vazio[1]) < 3) continue;
+          if (vazio && vazio.some((v) => Math.abs(cx - v[0]) < 3 && Math.abs(cz - v[1]) < 3)) continue;
           const u = rnd(a);
           if (u < 0.08) {
             g.troncos.push({p: [cx, 1.6, cz]});
@@ -295,16 +295,30 @@ type ValeProps = {
   brilho?: number;
   lama?: number; // 0 ou 1
   bueiros?: number;
-  vazio?: [number, number]; // lote sem prédio (para animar um desabamento ali)
+  camPos?: V3; // posição da câmera: árvores muito perto dela encolhem (não tampam a imagem)
+  vazio?: [number, number][]; // lotes sem prédio (para animar um desabamento ali)
 };
 
 const FOOT = [14, 9];
 
 // ---------- o vale ----------
-export const Vale = ({luz = 0.3, brilho = 0.4, lama = 0, bueiros = 0, vazio}: ValeProps) => {
-  const vx = vazio?.[0];
-  const vz = vazio?.[1];
-  const d = useMemo(() => gerar(lama, vx === undefined || vz === undefined ? undefined : [vx, vz]), [lama, vx, vz]);
+const afasta = (dados: Inst[], cam?: V3) => {
+  if (!cam) return dados;
+  const out: Inst[] = [];
+  for (const d of dados) {
+    const dist = Math.hypot(d.p[0] - cam[0], (d.p[1] - cam[1]) * 0.5, d.p[2] - cam[2]);
+    const k = Math.min(1, Math.max(0, (dist - 7) / 14));
+    if (k <= 0.02) continue;
+    out.push(k >= 1 ? d : {...d, s: [(d.s?.[0] ?? 1) * k, (d.s?.[1] ?? 1) * k, (d.s?.[2] ?? 1) * k]});
+  }
+  return out;
+};
+
+export const Vale = ({luz = 0.3, brilho = 0.4, lama = 0, bueiros = 0, vazio, camPos}: ValeProps) => {
+  const vk = vazio ? JSON.stringify(vazio) : '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const base = useMemo(() => gerar(lama, vazio), [lama, vk]);
+  const d = {...base, palmas: afasta(base.palmas, camPos), troncos: afasta(base.troncos, camPos), copas: afasta(base.copas, camPos)};
   const telhaGeo = useMemo(() => {
     const g = new ConeGeometry(1, 1, 4);
     g.rotateY(Math.PI / 4);

@@ -182,7 +182,7 @@ export const Rosca = ({pct, prog: p, x = 150, y = 880, r = 90}: {pct: number; pr
 // Cartão com ícone (estilo das informações do vídeo de referência B).
 export const Cartao = ({x, y, icone, rotulo, t}: {x: number; y: number; icone: 'escola' | 'saude' | 'ponte'; rotulo: string; t: number}) => (
   <g transform={`translate(${x} ${y}) scale(${t})`} opacity={t}>
-    <rect x={-150} y={-90} width={300} height={190} rx={26} fill="#FFFFFF" stroke="#1A1A1A" strokeWidth={6} />
+    <rect x={-210} y={-90} width={420} height={190} rx={26} fill="#FFFFFF" stroke="#1A1A1A" strokeWidth={6} />
     {icone === 'escola' ? (
       <g>
         <path d="M -52 -10 L 0 -52 L 52 -10 Z" fill="#E1B12C" stroke="#1A1A1A" strokeWidth={4} />
@@ -204,7 +204,7 @@ export const Cartao = ({x, y, icone, rotulo, t}: {x: number; y: number; icone: '
         <rect x={34} y={8} width={16} height={40} fill="#7A8086" />
       </g>
     )}
-    <text x={0} y={80} textAnchor="middle" fontFamily={FONTE} fontSize={34} fill="#1A1A1A">
+    <text x={0} y={80} textAnchor="middle" fontFamily={FONTE} fontSize={32} fill="#1A1A1A">
       {rotulo}
     </text>
   </g>

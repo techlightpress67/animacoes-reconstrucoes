@@ -146,7 +146,7 @@ def main():
                 w.setsampwidth(2)
                 w.setframerate(taxa)
                 w.writeframes(pcm)
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-ac", "1", "-ar", "44100", "-b:a", "96k", mp3], check=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-ac", "1", "-ar", "44100", "-af", f"atempo={env.get('VOZ_VELOCIDADE') or '1.08'}", "-b:a", "96k", mp3], check=True)
             os.remove(wav)
             cache[str(n)] = {"h": h, "modelo": usou[0]}
             json.dump(cache, open(CACHE, "w"))

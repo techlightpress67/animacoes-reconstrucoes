@@ -1,10 +1,10 @@
 import {ReactNode} from 'react';
-import {interpolate, useCurrentFrame} from 'remotion';
+import {Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {CenaBase} from '../components/CenaBase';
 import {Comparativo2D} from '../components/Comparativo2D';
-import {Boiando, Desaba} from '../components/Eventos3D';
-import {Cao, Cartao, ChaoFrente, MapaAbertura, Pessoa, Pluvio2D, Rosca} from '../components/Extras2D';
-import {Caminhao, Casa, Estacao, Pino, Ponte} from '../components/Kit3D';
+import {Boiando, Cao3D, Desaba, Pessoa3D, PonteDet} from '../components/Eventos3D';
+import {Cartao, ChaoFrente, MapaAbertura, Pluvio2D, Rosca} from '../components/Extras2D';
+import {Caminhao, Casa, Estacao, Pino} from '../components/Kit3D';
 import {Rig} from '../components/Rig';
 import {altura, Deslizamento, Enchente, FUNDO_CANAL, LARG, NORMAL, PICO, Vale, XD, ZD} from '../components/Vale';
 import {distribuir, FPS, horizonteY, mix, orbita, prog, Trecho, virgula} from '../components/util';
@@ -177,7 +177,7 @@ export const Cena2 = () => {
       }
     >
       <CamP k={K2} />
-      <Vale luz={0.4} brilho={0.7} />
+      <Vale luz={0.4} brilho={0.7} camPos={planoP(f, K2).pos} />
       <Enchente nivel={y} />
       {/* régua de nível: marca a cada metro acima do normal, vermelha a cada 5 */}
       <mesh position={[-4.4, NORMAL + 5.5, -45]}>
@@ -231,7 +231,7 @@ export const Cena3 = () => {
       sobreposicao={<Frente cor="#4B5563" />}
     >
       <CamP k={K3} />
-      <Vale luz={0.3} brilho={0.4} />
+      <Vale luz={0.3} brilho={0.4} camPos={planoP(f, K3).pos} />
       <Enchente nivel={y} />
       <Boiando nivel={y} n={12} x0={-30} x1={30} z0={-70} z1={-5} />
     </CenaBase>
@@ -284,23 +284,77 @@ export const Cena4 = () => {
   );
 };
 
-// ---------- 5. Pontes e prédios caem ----------
+// ---------- 5. Pontes caem, uma de cada vez ----------
 const PONTES_Z = [-90, -50, -10, 30];
+const TIPOS_PONTE = [0, 1, 2, 3] as const;
+// posições da câmera em cada ponte: [início, fim], relativas ao z da ponte
+const CAM_PONTE: [V3, V3][] = [
+  [[10, 9, 26], [4, 6, 15]],
+  [[-15, 13, 22], [-17, 10, 13]],
+  [[19, 15, -24], [13, 12, -15]],
+  [[0, 24, 32], [0, 16, 21]],
+];
 export const Cena5 = () => {
   const f = useCurrentFrame();
   const T = TEMPOS[4];
-  const ini = PONTES_Z.map((_, k) => (T.lead + 0.2 + k * 0.6) * FPS);
-  const ts = ini.map((a) => prog(f, a, a + 26));
-  const desaba = prog(f, (T.lead + T.narr * 0.3) * FPS, (T.lead + T.narr * 0.3) * FPS + 40);
-  const c = plano(f, [
-    {f: 0, alvo: [0, 0, -30], d: 120, el: 26, az: 8},
-    {f: 120, alvo: [6, 2, -30], d: 62, el: 24, az: 38},
-    {f: T.frames, alvo: [22, 3, -30], d: 52, el: 26, az: 62},
+  const D = Math.floor(T.frames / 4);
+  const shot = Math.min(3, Math.floor(f / D));
+  const fl = f - shot * D;
+  const z0 = PONTES_Z[shot];
+  const [a, b] = CAM_PONTE[shot];
+  const c = planoP(fl, [
+    {f: 0, pos: [a[0], a[1], z0 + a[2]], alvo: [0, 0.5, z0]},
+    {f: D, pos: [b[0], b[1], z0 + b[2]], alvo: [0, 0.2, z0]},
   ]);
+  const ini = PONTES_Z.map((_, i) => i * D + 12);
+  const ts = ini.map((x) => prog(f, x, x + 48));
+  const trechos: Trecho[] = [
+    {texto: 'QUATRO PONTES CAÍRAM,', fala: 'Quatro pontes caíram,', dest: 'PONTES'},
+    {texto: 'DERRUBADAS PELA', fala: 'derrubadas pela', dest: 'DERRUBADAS'},
+    {texto: 'FORÇA DA ÁGUA.', fala: 'força da água.', dest: 'ÁGUA'},
+  ];
+  return (
+    <CenaBase
+      ceu={['#7C8FA8', '#C4D2E0']}
+      hor={hor(elDe(c.pos, c.olhar))}
+      az={0}
+      chuva={0.3}
+      nevoa={[160, 900]}
+      luz={[0.8, 0.9]}
+      narr={{arquivo: T.arquivo, lead: T.lead}}
+      sons={ini.map((x) => ({arquivo: 'audio/queda.mp3', de: x / FPS, vol: 0.5}))}
+      contador={`PONTE ${shot + 1} DE 4`}
+      tags={[{texto: 'FORÇA DA ÁGUA', cor: 'vermelha', em: 0.3}]}
+      legenda={distribuir(trechos, T.lead, T.narr)}
+      sobreposicao={<Frente cor="#4A4038" />}
+    >
+      <Rig pos={c.pos} olhar={c.olhar} />
+      <Vale luz={0.2} brilho={0.2} camPos={c.pos} />
+      <Enchente nivel={-0.7} />
+      {PONTES_Z.map((z, i) => (
+        <PonteDet key={i} z={z} t={ts[i]} tipo={TIPOS_PONTE[i]} />
+      ))}
+    </CenaBase>
+  );
+};
+
+// ---------- 6. Imóveis desabam + escolas e postos ----------
+const LOTES_DESABA: [number, number][] = [[25.5, -40], [25.5, -30], [25.5, -20]];
+export const Cena6 = () => {
+  const f = useCurrentFrame();
+  const T = TEMPOS[5];
+  const ini = LOTES_DESABA.map((_, k) => 6 + k * 16);
+  const ts = ini.map((x) => prog(f, x, x + 70));
+  const K6: KP[] = [
+    {f: 0, pos: [14, 30, 34], alvo: [22, 5, -30]},
+    {f: 90, pos: [13, 28, 26], alvo: [21, 4, -30]},
+    {f: T.frames, pos: [12, 30, 22], alvo: [21, 4, -30]},
+  ];
+  const c = planoP(f, K6);
   const ct = prog(f, (T.lead + T.narr * 0.62) * FPS, (T.lead + T.narr * 0.62) * FPS + 10);
   const trechos: Trecho[] = [
-    {texto: 'QUATRO PONTES CAÍRAM.', fala: 'Quatro pontes caíram.', dest: 'PONTES'},
-    {texto: 'IMÓVEIS DESABARAM.', fala: 'Imóveis desabaram.', dest: 'DESABARAM'},
+    {texto: 'IMÓVEIS DESABARAM NA', fala: 'Imóveis desabaram na', dest: 'DESABARAM'},
+    {texto: 'AV. CRISTIANO ROÇAS.', fala: 'Avenida Cristiano Roças.', dest: 'CRISTIANO'},
     {texto: 'SETE PESSOAS MORRERAM.', fala: 'Sete pessoas morreram.', dest: 'MORRERAM'},
     {texto: 'ESCOLAS E POSTOS DE SAÚDE', fala: 'Escolas e postos de saúde', dest: 'SAÚDE'},
     {texto: 'MUDARAM DE ENDEREÇO.', fala: 'mudaram de endereço.', dest: 'ENDEREÇO'},
@@ -308,48 +362,47 @@ export const Cena5 = () => {
   return (
     <CenaBase
       ceu={['#7C8FA8', '#C4D2E0']}
-      hor={hor(c.el)}
-      az={c.az}
+      hor={hor(elDe(c.pos, c.olhar))}
+      az={0}
       chuva={0.25}
       nevoa={[160, 900]}
       luz={[0.8, 0.9]}
       narr={{arquivo: T.arquivo, lead: T.lead}}
-      sons={[...ini.map((a) => ({arquivo: 'audio/queda.mp3', de: a / FPS, vol: 0.55})), {arquivo: 'audio/queda.mp3', de: T.lead + T.narr * 0.3, vol: 0.7}]}
+      sons={ini.map((x) => ({arquivo: 'audio/queda.mp3', de: x / FPS, vol: 0.7}))}
       tags={[
-        {texto: '4 PONTES', cor: 'branca', em: T.lead + 0.2},
-        {texto: '7 MORTES', cor: 'vermelha', em: T.lead + T.narr * 0.45},
+        {texto: 'AV. CRISTIANO ROÇAS', cor: 'amarela', em: 0.2},
+        {texto: '7 MORTES', cor: 'vermelha', em: T.lead + T.narr * 0.42},
       ]}
       legenda={distribuir(trechos, T.lead, T.narr)}
       sobreposicao={
         <>
           <Frente cor="#4A4038" />
           <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-            <Cartao x={290} y={1130} icone="escola" rotulo="ESCOLAS" t={ct} />
-            <Cartao x={790} y={1130} icone="saude" rotulo="POSTOS DE SAÚDE" t={ct} />
+            <Cartao x={280} y={1130} icone="escola" rotulo="ESCOLAS" t={ct} />
+            <Cartao x={800} y={1130} icone="saude" rotulo="POSTOS DE SAÚDE" t={ct} />
           </svg>
         </>
       }
     >
-      <Cam c={c} />
-      <Vale luz={0.2} brilho={0.2} vazio={[25.5, -30]} />
-      <Enchente nivel={0.05} />
-      {PONTES_Z.map((z, k) => (
-        <Ponte key={k} x={0} z={z} t={ts[k]} />
+      <Rig pos={c.pos} olhar={c.olhar} />
+      <Vale luz={0.2} brilho={0.2} vazio={LOTES_DESABA} camPos={c.pos} />
+      <Enchente nivel={0.4} />
+      {LOTES_DESABA.map(([x, z], k) => (
+        <Desaba key={k} x={x} z={z} t={ts[k]} />
       ))}
-      <Desaba x={25.5} z={-30} t={desaba} />
     </CenaBase>
   );
 };
 
-// ---------- 6. Morros: deslizamento de terra (ilustração do risco) ----------
-export const Cena6 = () => {
+// ---------- 7. Morros: deslizamento de terra (ilustração do risco) ----------
+export const Cena7 = () => {
   const f = useCurrentFrame();
-  const T = TEMPOS[5];
+  const T = TEMPOS[6];
   const t = prog(f, (T.lead + T.narr * 0.15) * FPS, (T.lead + T.narr * 0.85) * FPS);
   const alvoY = altura(XD + 8, ZD) + 5;
   const c = plano(f, [
-    {f: 0, alvo: [XD + 12, alvoY, ZD], d: 190, el: 17, az: 70},
-    {f: T.frames, alvo: [XD + 12, alvoY, ZD], d: 120, el: 15, az: 100},
+    {f: 0, alvo: [XD + 14, alvoY, ZD], d: 150, el: 16, az: 68},
+    {f: T.frames, alvo: [XD + 14, alvoY, ZD], d: 78, el: 14, az: 100},
   ]);
   const trechos: Trecho[] = [
     {texto: 'NOS MORROS, O PERIGO É OUTRO:', fala: 'Nos morros, o perigo é outro:', dest: 'MORROS'},
@@ -384,15 +437,15 @@ export const Cena6 = () => {
   );
 };
 
-// ---------- 7. Lama: ruas e interior ----------
-export const Cena7 = () => {
+// ---------- 8. Lama: ruas e interior ----------
+export const Cena8 = () => {
   const f = useCurrentFrame();
-  const T = TEMPOS[6];
-  const CORTE = Math.round((T.lead + T.narr * 0.55) * FPS);
+  const T = TEMPOS[7];
+  const CORTE = Math.round((T.lead + T.narr * 0.5) * FPS);
   const dentro = f >= CORTE;
   const K7: KP[] = [
-    {f: 0, pos: [0, 9, 32], alvo: [-8, 1.5, -40]},
-    {f: CORTE - 1, pos: [0, 8, -8], alvo: [-9, 1.5, -62]},
+    {f: 0, pos: [-9, 3.4, 12], alvo: [-11, 1.9, -40]},
+    {f: CORTE - 1, pos: [-8.5, 3.8, -8], alvo: [-12, 1.9, -50]},
     {f: CORTE, pos: orbita(CASA_ALVO, 10, 8, 0).pos, alvo: CASA_ALVO},
     {f: T.frames, pos: orbita(CASA_ALVO, 6.5, 6, 12).pos, alvo: CASA_ALVO},
   ];
@@ -418,12 +471,7 @@ export const Cena7 = () => {
       ]}
       legenda={distribuir(trechos, T.lead, T.narr)}
       sobreposicao={
-        <Frente cor="#6A5A48">
-          <Pessoa x={130} base={1500} h={290} camisa="#E1B12C" pose="pa" />
-          <Pessoa x={330} base={1520} h={260} camisa="#3D6FB6" calca="#3B3B44" pele="#B07A52" pose="pa" fase={9} espelha />
-          <Pessoa x={940} base={1500} h={290} camisa="#2E7D5B" pose="caixa" espelha />
-          <Cao x={780} base={1530} h={110} />
-        </Frente>
+        <Frente cor="#6A5A48" />
       }
     >
       <CamP k={K7} />
@@ -434,22 +482,28 @@ export const Cena7 = () => {
         </>
       ) : (
         <>
-          <Vale luz={0.1} brilho={0.1} lama={1} />
+          <Vale luz={0.1} brilho={0.1} lama={1} camPos={planoP(f, K7).pos} />
           <Enchente nivel={-1.4} cor="#8A6A43" />
+          <Pessoa3D p={[-11.8, 0.1, -16]} ry={0.5} camisa="#E1B12C" pose="pa" fase={0} />
+          <Pessoa3D p={[-8.6, 0.1, -20]} ry={-0.4} camisa="#3D6FB6" calca="#3B3B44" pele="#B07A52" pose="pa" fase={2.2} />
+          <Pessoa3D p={[-13.2, 0.1, -30]} ry={0.2} camisa="#D84A3A" pose="pa" fase={4} />
+          <Pessoa3D p={[-9.5, 0.1, mix(-48, -2, f / T.frames)]} ry={0} camisa="#2E7D5B" pose="caixa" fase={1} />
+          <Pessoa3D p={[-10.8, 0.1, mix(-52, -6, f / T.frames)]} ry={0} camisa="#7A4E9C" calca="#3B3B44" pele="#B07A52" pose="anda" fase={3} />
+          <Cao3D p={[-9, 0.1, mix(-44, 0, f / T.frames)]} ry={0} />
         </>
       )}
     </CenaBase>
   );
 };
 
-// ---------- 8. Ajuda: caminhão de doações na avenida ----------
-export const Cena8 = () => {
+// ---------- 9. Ajuda: caminhão de doações na avenida ----------
+export const Cena9 = () => {
   const f = useCurrentFrame();
-  const T = TEMPOS[7];
+  const T = TEMPOS[8];
   const K8: KP[] = [
-    {f: 0, pos: [-2, 19, 4], alvo: [-11.4, 2, -40]},
-    {f: 120, pos: [-11.4, 7, -14], alvo: [-11.4, 2.5, -42]},
-    {f: T.frames, pos: [-3, 11, -64], alvo: [-11.4, 2.5, -40]},
+    {f: 0, pos: [-9, 4.5, -10], alvo: [-11.4, 2.3, -36]},
+    {f: 110, pos: [-15, 3.6, -22], alvo: [-11.4, 2.3, -37]},
+    {f: T.frames, pos: [-5.5, 5, -24], alvo: [-11.2, 2.3, -38]},
   ];
   const c = {el: elDe(planoP(f, K8).pos, planoP(f, K8).olhar), az: 0};
   const trechos: Trecho[] = [
@@ -474,31 +528,32 @@ export const Cena8 = () => {
       ]}
       legenda={distribuir(trechos, T.lead, T.narr)}
       sobreposicao={
-        <Frente cor="#7A7466">
-          <Pessoa x={130} base={1500} h={290} camisa="#2E7D5B" pose="caixa" />
-          <Pessoa x={330} base={1520} h={260} camisa="#E1B12C" calca="#3B3B44" pele="#B07A52" pose="caixa" fase={12} />
-          <Pessoa x={940} base={1500} h={290} camisa="#D84A3A" pose="aponta" espelha />
-        </Frente>
+        <Frente cor="#7A7466" />
       }
     >
       <CamP k={K8} />
-      <Vale luz={0.1} brilho={0.1} lama={1} />
+      <Vale luz={0.1} brilho={0.1} lama={1} camPos={planoP(f, K8).pos} />
       <Enchente nivel={-1.6} cor="#8A7A55" />
-      <group position={[-11.4, 0, -40]}>
+      <group position={[-11.4, 0, -36]}>
         <Caminhao />
       </group>
+      <Pessoa3D p={[-9.2, 0.1, mix(-40, -22, prog(f, 10, T.frames - 20))]} ry={0} camisa="#2E7D5B" pose="caixa" fase={0} />
+      <Pessoa3D p={[-13.4, 0.1, mix(-42, -24, prog(f, 30, T.frames - 10))]} ry={0} camisa="#E1B12C" calca="#3B3B44" pele="#B07A52" pose="caixa" fase={1.7} />
+      <Pessoa3D p={[-14.6, 0.1, -28]} ry={0.4} camisa="#D84A3A" pose="parada" />
+      <Pessoa3D p={[-7.6, 0.1, -30]} ry={-0.5} camisa="#3D6FB6" pose="parada" pele="#B07A52" fase={2} />
+      <Cao3D p={[-10, 0.1, mix(-32, -16, prog(f, 0, T.frames))]} ry={0} fase={1} />
     </CenaBase>
   );
 };
 
-// ---------- 9. Novo temporal + estações do SIMA ----------
+// ---------- 10. Novo temporal + estações do SIMA ----------
 const ESTACOES: [number, number][] = [
   [9, -130], [-9, -60], [9, 20], [-60, -170], [60, 100], [-40, 60], [40, -90], [-95, -20], [95, -40],
 ];
 
-export const Cena9 = () => {
+export const Cena10 = () => {
   const f = useCurrentFrame();
-  const T = TEMPOS[8];
+  const T = TEMPOS[9];
   const c = plano(f, [
     {f: 0, alvo: [0, 3, -40], d: 230, el: 22, az: 5},
     {f: 200, alvo: [0, 3, -40], d: 150, el: 16, az: 60},
@@ -553,13 +608,17 @@ export const Cena9 = () => {
   );
 };
 
-// ---------- 10. Fecho ----------
+// ---------- 11. Fecho ----------
 const FimDeVideo = ({inicio}: {inicio: number}) => {
   const f = useCurrentFrame();
   const t = prog(f, inicio, inicio + 15);
   return (
     <>
       <div style={{position: 'absolute', inset: 0, background: `rgba(10,18,30,${0.6 * t})`}} />
+      <Img
+        src={staticFile('marca/logo-horizontal-negativo-800.png')}
+        style={{position: 'absolute', top: 640, left: 190, width: 700, opacity: t}}
+      />
       <div
         style={{
           position: 'absolute',
@@ -599,9 +658,9 @@ const FimDeVideo = ({inicio}: {inicio: number}) => {
   );
 };
 
-export const Cena10 = () => {
+export const Cena11 = () => {
   const f = useCurrentFrame();
-  const T = TEMPOS[9];
+  const T = TEMPOS[10];
   const c = plano(f, [
     {f: 0, alvo: [0, 3, -40], d: 170, el: 20, az: -15},
     {f: T.frames, alvo: [0, 3, -40], d: 420, el: 40, az: 150},
